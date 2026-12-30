@@ -97,15 +97,15 @@ const translations = {
         forecast7: "7-Day Forecast", trends24: "24-Hour Trends",
         today: "Today", uvIndex: "UV Index", maxWind: "Peak Wind",
         interactiveMap: "Interactive Map", mapHint: "Tap to select",
-        locating: "Initializing Atmosphere...", todayAnalytics: "Today's Analytics",
+        locating: "Initializing Atmosphere...", todayAnalytics: "Daily Overview",
         highestTemp: "High", lowestTemp: "Low", tempRange: "Range",
         sunrise: "Sunrise", sunset: "Sunset", daylight: "Daylight",
         monsoonTracker: "Rainfall Tracker", totalRainToday: "Expected Today", noRain: "No rainfall expected today",
-        floodRisk: "Flood Status", hourlyForecast: "24-Hour Timeline",
+        floodRisk: "Rainfall band", hourlyForecast: "24-Hour Timeline",
         compareMode: "Compare Cities", dailyBriefing: "Daily Briefing", briefingDesc: "Here's what you need to know today.", close: "Close", installApp: "Install App",
         installTitle: "Install Weather App", installDesc: "Add to your home screen for fast access and a better full-screen experience.",
         rainLight: "Light", rainMod: "Mod", rainHeavy: "Heavy",
-        safe: "Safe", warning: "Warn", danger: "Danger", basedOnRain: "Based on rainfall",
+        safe: "Low", warning: "Medium", danger: "High", basedOnRain: "Daily total",
         uvAdvice: { low: "Safe to be outside. No protection needed.", mod: "Wear sunscreen if outside for long.", high: "Use sunscreen, hat, and sunglasses.", extreme: "Avoid being outside. Skin burns fast!", na: "Data not available" },
         days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
         weather: { clear: "Clear Sky", partlyCloudy: "Partly Cloudy", foggy: "Foggy", drizzle: "Drizzle", rain: "Rain", snow: "Snow", showers: "Showers", thunderstorm: "Thunderstorm", unknown: "Unknown" },
@@ -124,15 +124,15 @@ const translations = {
         forecast7: "৭-দিনের পূর্বাভাস", trends24: "২৪-ঘণ্টার ট্রেন্ড",
         today: "আজ", uvIndex: "ইউভি ইনডেক্স", maxWind: "সর্বোচ্চ বাতাস",
         interactiveMap: "ইন্টারেক্টিভ ম্যাপ", mapHint: "স্থান বাছতে চাপুন",
-        locating: "তথ্য খোঁজা হচ্ছে...", todayAnalytics: "আজকের বিশ্লেষণ",
+        locating: "তথ্য খোঁজা হচ্ছে...", todayAnalytics: "দৈনিক বিশ্লেষণ",
         highestTemp: "সর্বোচ্চ", lowestTemp: "সর্বনিম্ন", tempRange: "পার্থক্য",
         sunrise: "সূর্যোদয়", sunset: "সূর্যাস্ত", daylight: "দিনের আলো",
         monsoonTracker: "বৃষ্টিপাত ট্র্যাকার", totalRainToday: "আজকের সম্ভাব্য বৃষ্টি", noRain: "আজ বৃষ্টির কোনো সম্ভাবনা নেই",
-        floodRisk: "বন্যা পরিস্থিতি", hourlyForecast: "২৪-ঘণ্টার টাইমলাইন",
+        floodRisk: "বৃষ্টির মাত্রা", hourlyForecast: "২৪-ঘণ্টার টাইমলাইন",
         compareMode: "শহর তুলনা করুন", dailyBriefing: "দৈনিক সারসংক্ষেপ", briefingDesc: "আজকের আবহাওয়ার বিস্তারিত তথ্য নিচে দেওয়া হলো।", close: "বন্ধ করুন", installApp: "অ্যাপ ইন্সটল করুন",
         installTitle: "ওয়েদার অ্যাপ ইন্সটল করুন", installDesc: "দ্রুত অ্যাক্সেস এবং ফুল-স্ক্রিন অভিজ্ঞতার জন্য হোম স্ক্রিনে অ্যাপটি যোগ করুন।",
         rainLight: "হালকা", rainMod: "মাঝারি", rainHeavy: "ভারী",
-        safe: "নিরাপদ", warning: "সতর্কতা", danger: "বিপজ্জনক", basedOnRain: "বৃষ্টিপাতের উপর ভিত্তি করে",
+        safe: "কম", warning: "মাঝারি", danger: "বেশি", basedOnRain: "দৈনিক মোট বৃষ্টি",
         uvAdvice: { low: "বাইরে থাকা নিরাপদ। সুরক্ষার প্রয়োজন নেই।", mod: "দীর্ঘক্ষণ বাইরে থাকলে সানস্ক্রিন ব্যবহার করুন।", high: "সানস্ক্রিন, টুপি এবং রোদচশমা ব্যবহার করুন।", extreme: "বাইরে যাওয়া এড়িয়ে চলুন। ত্বক দ্রুত পুড়ে যেতে পারে!", na: "তথ্য উপলব্ধ নেই" },
         days: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'],
         weather: { clear: "পরিষ্কার আকাশ", partlyCloudy: "আংশিক মেঘলা", foggy: "কুয়াশাচ্ছন্ন", drizzle: "গুঁড়ি বৃষ্টি", rain: "বৃষ্টি", snow: "তুষারপাত", showers: "ভারী বৃষ্টি", thunderstorm: "বজ্রঝড়", unknown: "অজানা" },
@@ -252,6 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.previousData = parsed.data; 
             state.lat = parsed.lat; state.lng = parsed.lng;
             state.locationName = parsed.locName; state.selectedDate = getTodayString();
+            state.dataPlace = [state.lat,state.lng,state.selectedDate].join('/');
 
             document.getElementById('skeleton-loader').classList.add('hidden');
             const content = document.getElementById('dashboard-content');
@@ -268,7 +269,11 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchWeather();
 
     // Only update data occasionally so it's not draining resources
-    state.autoRefreshInterval = setInterval(fetchWeather, 900000); // 15 mins instead of 10
+    state.autoRefreshInterval = setInterval(() => {
+        if (state.viewingHourIndex !== undefined) return;
+        if (state.selectedDate !== getTodayString()) initDateInput();
+        fetchWeather();
+    }, 900000); // 15 mins instead of 10
     checkDayNightTheme();
 });
 
@@ -613,11 +618,11 @@ async function fetchWeather() {
     const refreshIcons = document.querySelectorAll('.refresh-icon'); refreshIcons.forEach(icon => icon.classList.add('animate-spin'));
     const content = document.getElementById('dashboard-content'); const loader = document.getElementById('skeleton-loader');
 
-    if (!state.data) { if(content) content.classList.add('hidden'); if(loader) loader.classList.remove('hidden'); }
-    hideError(); clearTimeout(state.retryTimeout);
+    if (!state.data || content?.classList.contains('hidden')) { content?.classList.add('hidden'); loader?.classList.remove('hidden'); }
+    hideError(); clearTimeout(state.retryTimeout); state.retryTimeout = null;
 
     const todayStr = getTodayString(); const isToday = state.selectedDate === todayStr; const isPast = state.selectedDate < todayStr;
-    let baseHourly = "temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_direction_10m,relative_humidity_2m,surface_pressure,cloud_cover,weather_code,visibility";
+    let baseHourly = "temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_direction_10m,relative_humidity_2m,surface_pressure,cloud_cover,weather_code,visibility,is_day";
     if (!isPast) baseHourly += ",precipitation_probability";
     const baseDaily = "weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,wind_speed_10m_max,precipitation_sum,sunrise,sunset";
     const baseCurrent = "temperature_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,surface_pressure,cloud_cover";
@@ -627,14 +632,15 @@ async function fetchWeather() {
     else { let endDate = addDays(state.selectedDate, 6); const maxDate = addDays(todayStr, 14); if (endDate > maxDate) endDate = maxDate; url += `&start_date=${state.selectedDate}&end_date=${endDate}`; }
 
     try {
-        const response = await fetch(url);
+        const response = await fetch(url,{signal:AbortSignal.timeout(18000)});
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data = await response.json();
         if (request !== latestRequest) return;
 
+        if (!data.hourly?.time?.length || !data.daily?.time?.length || (isToday && !data.current)) throw Error('Forecast unavailable');
         if (!isToday && data.hourly && data.hourly.time) {
             const targetTime = state.selectedDate + "T12:00"; let idx = data.hourly.time.findIndex(t => t === targetTime); if (idx === -1) idx = 12; 
-            data.current = { time: data.hourly.time[idx], temperature_2m: data.hourly.temperature_2m[idx] ?? 0, apparent_temperature: data.hourly.apparent_temperature[idx] ?? 0, is_day: 1, precipitation: data.hourly.precipitation[idx] ?? 0, weather_code: data.daily?.weather_code?.[0] ?? 0, wind_speed_10m: data.hourly.wind_speed_10m[idx] ?? 0, wind_direction_10m: data.hourly.wind_direction_10m[idx] ?? 0, relative_humidity_2m: data.hourly.relative_humidity_2m[idx] ?? 0, surface_pressure: data.hourly.surface_pressure[idx] ?? 0, cloud_cover: data.hourly.cloud_cover[idx] ?? 0 };
+            data.current = { time: data.hourly.time[idx], temperature_2m: data.hourly.temperature_2m[idx] ?? 0, apparent_temperature: data.hourly.apparent_temperature[idx] ?? 0, is_day: data.hourly.is_day?.[idx] ?? 1, precipitation: data.hourly.precipitation[idx] ?? 0, weather_code: data.hourly.weather_code?.[idx] ?? data.daily?.weather_code?.[0] ?? 0, wind_speed_10m: data.hourly.wind_speed_10m[idx] ?? 0, wind_direction_10m: data.hourly.wind_direction_10m[idx] ?? 0, relative_humidity_2m: data.hourly.relative_humidity_2m[idx] ?? 0, surface_pressure: data.hourly.surface_pressure[idx] ?? 0, cloud_cover: data.hourly.cloud_cover[idx] ?? 0 };
             state.viewingHourIndex = idx;
         } else if (isToday && data.current && data.hourly && data.hourly.time) {
             if (data.current.visibility === undefined) { const currentHourISO = data.current.time.substring(0, 13) + ":00"; const hourIndex = data.hourly.time.findIndex(x => x.startsWith(currentHourISO)); if (hourIndex !== -1) { data.current.visibility = data.hourly.visibility[hourIndex]; } }
@@ -643,6 +649,7 @@ async function fetchWeather() {
 
         state.originalCurrent = null; // Reset real current data on fresh fetch
         state.previousData = state.data; 
+        state.dataPlace = [state.lat,state.lng,state.selectedDate].join('/');
         state.data = data; state.fetchedAt = Date.now(); 
         if (isToday) savePreference('weatherDataCache', JSON.stringify({ timestamp: Date.now(), data: state.data, lat: state.lat, lng: state.lng, locName: state.locationName }));
         if(loader) loader.classList.add('hidden');
@@ -663,11 +670,11 @@ async function fetchWeather() {
     } catch (error) {
         if (request !== latestRequest) return;
         console.error("Fetch error details:", error); 
-        showError(state.lang === 'bn' ? "নেটওয়ার্ক সমস্যা। আবার চেষ্টা করা হচ্ছে..." : "Network Error. Retrying..."); 
-        if(!state.data) {
-            if(loader) loader.classList.add('hidden');
-            if(content) { content.classList.remove('hidden'); content.classList.add('flex'); }
-            document.getElementById('weather-desc').innerText = "Data Unavailable";
+        showError(state.lang==='bn' ? 'আবহাওয়ার তথ্য পাওয়া যায়নি। ৩০ সেকেন্ড পর আবার চেষ্টা করা হবে।' : 'Weather unavailable. Retrying in 30 seconds.',true);
+        loader?.classList.add('hidden');
+        if (!state.data || state.dataPlace !== [state.lat,state.lng,state.selectedDate].join('/')) {
+            content?.classList.add('hidden');
+            content?.classList.remove('flex');
         }
         state.retryTimeout = setTimeout(fetchWeather, 30000);
     } finally {
@@ -864,20 +871,7 @@ function openDetailsModal(type) {
     } else if(type === 'rain') {
         const totalRain = daily?.precipitation_sum?.[0] ?? d.precipitation ?? 0;
 
-        let maxProb = 0;
-        if (state.data.hourly && state.data.hourly.precipitation_probability) {
-            let startIndex = 0;
-            if (state.selectedDate === getTodayString()) {
-                const now = new Date();
-                const pad = n => n.toString().padStart(2, '0');
-                const currentHourLocal = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
-                startIndex = Math.max(0, state.data.hourly.time.findIndex(x => x === currentHourLocal));
-            } else {
-                startIndex = Math.max(0, state.data.hourly.time.findIndex(x => x.startsWith(state.selectedDate)));
-            }
-            const probs = state.data.hourly.precipitation_probability.slice(startIndex, startIndex + 24);
-            if(probs.length) maxProb = Math.max(...probs);
-        }
+        const maxProb = dailyPeakChance();
 
         const rainInfo = getRainfallInstruction(totalRain, state.lang);
         const toBnNumLocal = (num) => num.toString().replace(/\d/g, val => '০১২৩৪৫৬৭৮৯'[val]);
@@ -890,7 +884,7 @@ function openDetailsModal(type) {
             <div class="grid grid-cols-2 gap-3 mb-8 text-left">
                 <div class="bg-blue-50/80 dark:bg-blue-900/30 p-4 rounded-2xl border border-blue-100 dark:border-blue-800/50 shadow-inner flex flex-col justify-center items-center text-center">
                     <span class="block text-[10px] uppercase font-black text-blue-600 dark:text-blue-400 tracking-widest mb-1">${state.lang==='bn'?'বৃষ্টির সম্ভাবনা':'Rain Chance'}</span>
-                    <span class="text-2xl font-black text-blue-900 dark:text-blue-100">${state.lang==='bn'?toBnNumLocal(maxProb):maxProb}%</span>
+                    <span class="text-2xl font-black text-blue-900 dark:text-blue-100">${rainChance(maxProb)}</span>
                 </div>
                 <div class="bg-indigo-50/80 dark:bg-indigo-900/30 p-4 rounded-2xl border border-indigo-100 dark:border-indigo-800/50 shadow-inner flex flex-col justify-center items-center text-center">
                     <span class="block text-[10px] uppercase font-black text-indigo-600 dark:text-indigo-400 tracking-widest mb-1">${state.lang==='bn'?'অবস্থা':'Status'}</span>
@@ -909,16 +903,16 @@ function openDetailsModal(type) {
             </div>`;
     } else if(type === 'flood' && daily) {
         const tr = daily.precipitation_sum?.[0] ?? 0;
-        let fs = tr > 50 ? (state.lang==='bn'?'বিপজ্জনক':'Danger') : (tr > 20 ? (state.lang==='bn'?'সতর্কতা':'Warning') : (state.lang==='bn'?'নিরাপদ':'Safe'));
+        const fs = tr > 50 ? t.danger : tr > 20 ? t.warning : t.safe;
         let col = tr > 50 ? 'text-red-500' : (tr > 20 ? 'text-yellow-500' : 'text-green-500');
         let bgc = tr > 50 ? 'bg-gradient-to-br from-red-500 to-rose-600' : (tr > 20 ? 'bg-gradient-to-br from-yellow-400 to-orange-500' : 'bg-gradient-to-br from-green-400 to-emerald-500');
         let sc = tr > 50 ? 'shadow-red-500/40' : (tr > 20 ? 'shadow-yellow-500/40' : 'shadow-green-500/40');
         contentHTML = `
             <div class="inline-block p-5 ${bgc} rounded-[2rem] mb-6 shadow-xl ${sc} text-white animate-float border border-white/20"><i class="ph-fill ph-waves text-6xl" aria-hidden="true"></i></div>
             <h2 class="text-3xl font-black mb-2 text-gray-900 dark:text-white drop-shadow-sm">${t.floodRisk}</h2>
-            <p class="text-gray-500 dark:text-gray-400 mb-8 font-black text-[10px] uppercase tracking-widest">Based on Rain Intensity</p>
+            <p class="text-gray-500 dark:text-gray-400 mb-8 font-black text-[10px] uppercase tracking-widest">${tr.toFixed(1)} mm</p>
             <div class="text-5xl font-black my-10 ${col} uppercase tracking-tight drop-shadow-sm filter saturate-150">${fs}</div>
-            <div class="bg-white/70 dark:bg-black/50 border border-white/80 dark:border-white/10 p-6 rounded-2xl shadow-sm"><p class="text-sm font-bold text-gray-700 dark:text-gray-300 leading-relaxed">${state.lang==='bn'?'বৃষ্টিপাতের পরিমাণের উপর ভিত্তি করে আজকের সম্ভাব্য বন্যা পরিস্থিতি বা জলমগ্নতার ঝুঁকি বিশ্লেষণ করা হয়েছে। এটি একটি প্রাথমিক ধারণা মাত্র।':'Analyzed possible flood status or waterlogging risk today based on expected total rainfall volume. This is a preliminary estimation.'}</p></div>`;
+            <div class="bg-white/70 dark:bg-black/50 border border-white/80 dark:border-white/10 p-6 rounded-2xl shadow-sm"><p class="text-sm font-bold text-gray-700 dark:text-gray-300 leading-relaxed">${state.lang==='bn'?'দৈনিক বৃষ্টি ২০ মিমি পর্যন্ত কম, ২০–৫০ মিমি মাঝারি এবং ৫০ মিমির বেশি হলে বেশি দেখানো হয়। এটি বন্যার পূর্বাভাস নয়।':'Dashboard bands use daily totals up to 20 mm, above 20 through 50 mm, and above 50 mm. These bands do not predict floods.'}</p></div>`;
     } else return; 
 
     body.innerHTML = contentHTML; modal.classList.remove('hidden'); modal.classList.add('flex');
@@ -1068,8 +1062,8 @@ function renderBriefingFeed() {
     let windTextBn = `বাতাসের সর্বোচ্চ গতিবেগ ঘণ্টায় প্রায় <span class="font-bold">${toBnFloat(wind)} কিলোমিটার</span> পর্যন্ত পৌঁছাতে পারে।`;
     let windTextEn = `Wind gusts could reach up to <span class="font-bold">${wind.toFixed(1)} km/h</span>.`;
 
-    let floodTextBn = rain > 50 ? "<span class='text-red-600 dark:text-red-400 font-bold'>সতর্কতা: ভারী বৃষ্টির কারণে আপনার এলাকায় জলমগ্নতা বা বন্যার তীব্র ঝুঁকি রয়েছে।</span>" : (rain > 20 ? "<span class='text-yellow-600 dark:text-yellow-400 font-bold'>সাবধানে থাকবেন: বৃষ্টির কারণে কিছু নিচু জায়গায় পানি জমতে পারে।</span>" : "<span class='text-green-600 dark:text-green-400 font-bold'>বর্তমানে বন্যার কোনো ঝুঁকি নেই, পরিস্থিতি স্বাভাবিক।</span>");
-    let floodTextEn = rain > 50 ? "<span class='text-red-600 dark:text-red-400 font-bold'>Alert: Severe risk of flooding or waterlogging due to heavy rain.</span>" : (rain > 20 ? "<span class='text-yellow-600 dark:text-yellow-400 font-bold'>Be aware: Potential waterlogging in some areas.</span>" : "<span class='text-green-600 dark:text-green-400 font-bold'>No risk of flooding today. Everything looks normal.</span>");
+    const floodTextBn = "শুধু বৃষ্টির পরিমাণ থেকে বন্যার ঝুঁকি নির্ধারণ করা যায় না।";
+    const floodTextEn = "Rainfall alone cannot establish local flood risk.";
 
     let desc3 = isBn
         ? `${rainTextBn}<br/><br/>${windTextBn}<br/><br/>${floodTextBn}`
@@ -1381,27 +1375,14 @@ function updateDashboardUI() {
         if (document.getElementById('today-rain-val')) document.getElementById('today-rain-val').innerText = totalRain.toFixed(1);
 
         // ADD RAINFALL PROBABILITY LOGIC HERE
-        let maxProb = 0;
-        if (state.data.hourly && state.data.hourly.precipitation_probability) {
-            let startIndex = 0;
-            if (state.selectedDate === getTodayString()) {
-                const now = new Date();
-                const pad = n => n.toString().padStart(2, '0');
-                const currentHourLocal = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
-                startIndex = Math.max(0, state.data.hourly.time.findIndex(x => x === currentHourLocal));
-            } else {
-                startIndex = Math.max(0, state.data.hourly.time.findIndex(x => x.startsWith(state.selectedDate)));
-            }
-            const probs = state.data.hourly.precipitation_probability.slice(startIndex, startIndex + 24);
-            if(probs.length) maxProb = Math.max(...probs);
-        }
+        const maxProb = dailyPeakChance();
 
         const rainInfo = getRainfallInstruction(totalRain, state.lang);
         const rainDescText = document.getElementById('rain-desc-text');
 
         if (rainDescText) { 
             const toBnNumLocal = (num) => num.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
-            const probText = state.lang === 'bn' ? `বৃষ্টির সম্ভাবনা: ${toBnNumLocal(maxProb)}%` : `Rain chance: ${maxProb}%`;
+            const probText = state.lang === 'bn' ? `বৃষ্টির সম্ভাবনা: ${rainChance(maxProb)}` : `Rain chance: ${rainChance(maxProb)}`;
             const statusText = state.lang === 'bn' ? `স্ট্যাটাস: ${rainInfo.status}` : `Status: ${rainInfo.status}`;
 
             rainDescText.innerHTML = `
@@ -1518,19 +1499,8 @@ function updateWeatherNews() {
         const toBnNum = (num) => num ? num.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : "০";
         const toBnFloat = (num) => num ? num.toFixed(1).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : "০.০";
 
-        let floodTextBn = ""; let floodHtmlBn = "";
-        if(rain > 50) { 
-            floodTextBn = `সতর্কতা: ভারী বৃষ্টির কারণে আপনার এলাকায় জলমগ্নতা বা বন্যার তীব্র ঝুঁকি রয়েছে। (বৃষ্টিপাতের পরিমাণের উপর ভিত্তি করে এটি একটি প্রাথমিক ধারণা মাত্র)`; 
-            floodHtmlBn = `<span class="text-red-600 dark:text-red-400 font-black">সতর্কতা:</span> ভারী বৃষ্টির কারণে জলমগ্নতা বা বন্যার তীব্র ঝুঁকি রয়েছে। <br/><span class="text-[10px] text-gray-500 font-normal italic">*বৃষ্টিপাতের পরিমাণের উপর ভিত্তি করে এটি একটি প্রাথমিক ধারণা মাত্র</span>`; 
-        }
-        else if(rain > 20) { 
-            floodTextBn = `সাবধানে থাকবেন: বৃষ্টির কারণে কিছু নিচু জায়গায় পানি জমতে পারে। (বৃষ্টিপাতের পরিমাণের উপর ভিত্তি করে এটি একটি প্রাথমিক ধারণা মাত্র)`; 
-            floodHtmlBn = `<span class="text-yellow-600 dark:text-yellow-400 font-black">সাবধানে থাকবেন:</span> বৃষ্টির কারণে কিছু নিচু জায়গায় পানি জমতে পারে। <br/><span class="text-[10px] text-gray-500 font-normal italic">*বৃষ্টিপাতের পরিমাণের উপর ভিত্তি করে এটি একটি প্রাথমিক ধারণা মাত্র</span>`; 
-        }
-        else { 
-            floodTextBn = `বর্তমানে বন্যার কোনো ঝুঁকি নেই, পরিস্থিতি স্বাভাবিক।`; 
-            floodHtmlBn = `বর্তমানে বন্যার <span class="text-green-600 dark:text-green-400 font-black">কোনো ঝুঁকি নেই</span>, পরিস্থিতি স্বাভাবিক।`; 
-        }
+        const floodTextBn = "শুধু বৃষ্টির পরিমাণ থেকে বন্যার ঝুঁকি নির্ধারণ করা যায় না।";
+        const floodHtmlBn = floodTextBn;
 
         plainText = `${fullLoc}-এর আবহাওয়ার আপডেট (${dateStr}, সময়: ${timeStr}):\n\n`;
         plainText += `আজ আপনার এলাকার আকাশ প্রধানত ${condition} থাকবে। এখন তাপমাত্রা ${toBnFloat(temp)}°C হলেও, তা ${toBnFloat(fl)}°C এর মতো মনে হতে পারে। `;
@@ -1547,7 +1517,7 @@ function updateWeatherNews() {
             plainText += `☀️ রোদের তীব্রতা (ইউভি ইনডেক্স): সর্বোচ্চ ${toBnFloat(uv)} (${uvInfo.status})। ${uvInfo.instruction}\n\n`;
         }
 
-        plainText += `🌊 বন্যা পরিস্থিতি: ${floodTextBn}`;
+        plainText += `🌊 বন্যা সংক্রান্ত তথ্য: ${floodTextBn}`;
 
         let uvHtml = '';
         if(isNight) {
@@ -1580,24 +1550,13 @@ function updateWeatherNews() {
                     <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-black"><i class="ph-fill ph-clock text-blue-500" aria-hidden="true"></i> দিনের আলো:</span> ${daylightStrBn}</p>
                 </div>
                 ${uvHtml}
-                <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-2 border-t border-gray-200 dark:border-white/5"><span class="font-black flex items-center gap-2 mb-1"><i class="ph-fill ph-waves text-cyan-500 text-lg" aria-hidden="true"></i> বন্যা পরিস্থিতি:</span> ${floodHtmlBn}</p>
+                <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-2 border-t border-gray-200 dark:border-white/5"><span class="font-black flex items-center gap-2 mb-1"><i class="ph-fill ph-waves text-cyan-500 text-lg" aria-hidden="true"></i> বন্যা সংক্রান্ত তথ্য:</span> ${floodHtmlBn}</p>
             </div>
         `;
     } else {
 
-        let floodTextEn = ""; let floodHtmlEn = "";
-        if(rain > 50) { 
-            floodTextEn = `Alert: Severe risk of flooding or waterlogging due to heavy rain. (Preliminary estimation)`; 
-            floodHtmlEn = `<span class="text-red-600 dark:text-red-400 font-black">Alert:</span> Severe risk of flooding or waterlogging. <br/><span class="text-xs text-gray-500 font-normal italic">*Preliminary estimation based on expected rainfall</span>`; 
-        }
-        else if(rain > 20) { 
-            floodTextEn = `Be aware: Potential waterlogging in some areas due to rain. (Preliminary estimation)`; 
-            floodHtmlEn = `<span class="text-yellow-600 dark:text-yellow-400 font-black">Be aware:</span> Potential waterlogging in some areas. <br/><span class="text-xs text-gray-500 font-normal italic">*Preliminary estimation based on expected rainfall</span>`; 
-        }
-        else { 
-            floodTextEn = `No risk of flooding today. Everything looks normal.`; 
-            floodHtmlEn = `<span class="text-green-600 dark:text-green-400 font-black">No risk of flooding today.</span> Everything looks normal.`; 
-        }
+        const floodTextEn = "Rainfall alone cannot establish local flood risk.";
+        const floodHtmlEn = floodTextEn;
 
         plainText = `Weather Update for ${fullLoc} (${dateStr}, ${timeStr}):\n\n`;
         plainText += `Expect mostly ${condition} skies. Right now, it's ${temp.toFixed(1)}°C, but it feels more like ${fl.toFixed(1)}°C. `;
@@ -1614,7 +1573,7 @@ function updateWeatherNews() {
              plainText += `☀️ UV Index: Max ${uv.toFixed(1)} (${uvInfo.status}). ${uvInfo.instruction}\n\n`;
         }
 
-        plainText += `🌊 Flood Status: ${floodTextEn}`;
+        plainText += `🌊 Flood information: ${floodTextEn}`;
 
         let uvHtml = '';
         if(isNight) {
@@ -1647,7 +1606,7 @@ function updateWeatherNews() {
                     <p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-black"><i class="ph-fill ph-clock text-blue-500" aria-hidden="true"></i> Daylight:</span> ${daylightStrEn}</p>
                 </div>
                 ${uvHtml}
-                <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-2 border-t border-gray-200 dark:border-white/5"><span class="font-black flex items-center gap-2 mb-1"><i class="ph-fill ph-waves text-cyan-500 text-lg" aria-hidden="true"></i> Flood Status:</span> ${floodHtmlEn}</p>
+                <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-2 border-t border-gray-200 dark:border-white/5"><span class="font-black flex items-center gap-2 mb-1"><i class="ph-fill ph-waves text-cyan-500 text-lg" aria-hidden="true"></i> Flood information:</span> ${floodHtmlEn}</p>
             </div>
         `;
     }
@@ -1660,6 +1619,31 @@ function updateWeatherNews() {
 
     const timeTag = document.getElementById('news-time-tag');
     if(timeTag) timeTag.innerText = rawTimeStr;
+}
+
+// Use local times from the forecast provider, including when the device is in another zone.
+function firstForecastHour() {
+    const data = state.data;
+    const time = (state.originalCurrent || data.current)?.time;
+    const hour = state.selectedDate === getTodayString() && time
+        ? time.slice(0,13) + ':00' : state.selectedDate + 'T00:00';
+    return Math.max(0, data.hourly.time.indexOf(hour));
+}
+function daylightAt(index) {
+    const {hourly,daily} = state.data;
+    if (hourly.is_day?.[index] != null) return hourly.is_day[index] === 1;
+    const time = hourly.time[index];
+    const day = daily.time.indexOf(time.slice(0,10));
+    const rise = daily.sunrise?.[day], set = daily.sunset?.[day];
+    return rise && set ? time >= rise && time < set : time.slice(11,13) >= '06' && time.slice(11,13) < '18';
+}
+function rainChance(value) {
+    if (!Number.isFinite(value)) return '—';
+    return value.toLocaleString(state.lang==='bn'?'bn-BD':'en-US') + '%';
+}
+function dailyPeakChance() {
+    const values = state.data.hourly.precipitation_probability?.slice(0,24).filter(Number.isFinite);
+    return values?.length ? Math.max(...values) : null;
 }
 
 function renderHourlyTimeline() {
@@ -1675,15 +1659,7 @@ function renderHourlyTimeline() {
     if (!container || !h || !h.time) return;
     container.innerHTML = '';
 
-    let startIndex = 0;
-    if (state.selectedDate === getTodayString()) {
-        const now = new Date();
-        const pad = n => n.toString().padStart(2, '0');
-        const currentHourISO = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
-        startIndex = Math.max(0, h.time.findIndex(x => x === currentHourISO));
-    } else {
-        startIndex = Math.max(0, h.time.findIndex(x => x.startsWith(state.selectedDate)));
-    }
+    const startIndex = firstForecastHour();
 
     let timelineItems = [];
     for(let i = startIndex; i < startIndex + 24; i++) {
@@ -1691,7 +1667,7 @@ function renderHourlyTimeline() {
         timelineItems.push({ type: 'hour', date: new Date(h.time[i]), index: i });
     }
 
-    if(daily && daily.sunrise && daily.sunset) {
+    if(timelineItems.length && daily && daily.sunrise && daily.sunset) {
         const minD = timelineItems[0].date; const maxD = timelineItems[timelineItems.length-1].date;
         for(let d=0; d<2; d++) {
             if(daily.sunrise[d]) { let sr = new Date(daily.sunrise[d]); if(sr >= minD && sr <= maxD) timelineItems.push({ type: 'sun', isRise: true, date: sr }); }
@@ -1706,10 +1682,10 @@ function renderHourlyTimeline() {
             let i = item.index;
             const dDate = new Date(h.time[i]);
             const timeStr = dDate.toLocaleTimeString(state.lang === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric' });
-            const isNight = h.time[i].includes("T18") || h.time[i].includes("T19") || h.time[i].includes("T2") || h.time[i].includes("T0");
+            const isNight = !daylightAt(i);
             const meta = getWeatherMeta(h.weather_code[i] ?? 0, isNight ? 0 : 1);
             let tVal = state.isFahrenheit ? cToF(h.temperature_2m[i]??0) : (h.temperature_2m[i]??0);
-            let rainProb = h.precipitation_probability ? h.precipitation_probability[i] : 0;
+            const rainProb = h.precipitation_probability?.[i];
 
             const isSelected = state.viewingHourIndex !== undefined ? (i === state.viewingHourIndex) : (i === startIndex);
             const isNowText = (state.selectedDate === getTodayString() && i === startIndex);
@@ -1723,7 +1699,7 @@ function renderHourlyTimeline() {
                     <span class="text-xs font-black ${isSelected?'':'opacity-70'} uppercase tracking-widest">${isNowText ? (state.lang==='bn'?'এখন':'Now') : timeStr}</span>
                     <i class="${meta.icon} text-[2.5rem] my-1 ${iconColor}" style="${isSelected ? '' : `color: ${meta.color}`}"></i>
                     <span class="text-xl font-black">${tVal.toFixed(0)}°</span>
-                    <div class="flex items-center gap-1.5 text-[10px] font-bold ${rainColor} px-2.5 py-1 rounded-full shadow-inner"><i class="ph-fill ph-drop text-xs"></i> ${rainProb}%</div>
+                    <div class="flex items-center gap-1.5 text-[10px] font-bold ${rainColor} px-2.5 py-1 rounded-full shadow-inner"><i class="ph-fill ph-drop text-xs"></i> ${rainChance(rainProb)}</div>
                 </div>
             `;
             container.insertAdjacentHTML('beforeend', html);
@@ -1752,15 +1728,7 @@ function selectHour(idx) {
     const h = state.data.hourly;
     if(!h || !h.time[idx]) return;
 
-    let startIndex = 0;
-    if (state.selectedDate === getTodayString()) {
-        const now = new Date();
-        const pad = n => n.toString().padStart(2, '0');
-        const currentHourISO = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:00`;
-        startIndex = Math.max(0, h.time.findIndex(x => x === currentHourISO));
-    } else {
-        startIndex = Math.max(0, h.time.findIndex(x => x.startsWith(state.selectedDate)));
-    }
+    const startIndex = firstForecastHour();
 
     const isNowCard = (state.selectedDate === getTodayString() && idx === startIndex);
 
@@ -1774,8 +1742,7 @@ function selectHour(idx) {
         state.data.current = JSON.parse(JSON.stringify(state.originalCurrent));
         state.viewingHourIndex = undefined;
     } else {
-        const hour = new Date(h.time[idx]).getHours();
-        const isDay = (hour >= 6 && hour < 18) ? 1 : 0;
+        const isDay = Number(daylightAt(idx));
 
         // Update current viewing data
         state.data.current = {
@@ -1846,7 +1813,7 @@ function renderWeeklyForecast() {
 
 function selectDay(dateStr) {
     if (window.isDraggingCarousel) return;
-    if (state.selectedDate === dateStr && state.viewingHourIndex === undefined) return; 
+    if (state.selectedDate === dateStr && state.viewingHourIndex === undefined && !state.retryTimeout) return; 
 
     cancelSearch();
     state.selectedDate = dateStr;
@@ -1885,8 +1852,7 @@ function updateBackgroundFx(code, isDay) {
 function initOrUpdateCharts() {
     if (typeof Chart === 'undefined') return;
     const hourly = state.data.hourly; if(!hourly || !hourly.time) return; const t = translations[state.lang];
-    const currentHourISO = state.data.current.time ? state.data.current.time.substring(0, 13) + ":00" : hourly.time[12];
-    let startIndex = Math.max(0, hourly.time.findIndex(x => x.startsWith(currentHourISO)));
+    const startIndex = firstForecastHour();
     const labels = hourly.time.slice(startIndex, startIndex + 24).map(timeStr => new Date(timeStr).toLocaleTimeString(state.lang === 'bn' ? 'bn-BD' : 'en-US', { hour: 'numeric' }));
     const tempsC = hourly.temperature_2m.slice(startIndex, startIndex + 24); const winds = hourly.wind_speed_10m.slice(startIndex, startIndex + 24);
     const temps = state.isFahrenheit ? tempsC.map(cToF) : tempsC;
@@ -1925,16 +1891,18 @@ function initOrUpdateCharts() {
 }
 
 // --- Helpers UI ---
-function showError(msg) { 
+let errorTimer;
+function showError(msg, persistent=false) {
+    clearTimeout(errorTimer); 
     const banner = document.getElementById('error-banner'); 
     if(banner) { 
         document.getElementById('error-message').innerText = msg; 
         banner.classList.remove('hidden'); 
         banner.classList.add('scale-100'); 
-        setTimeout(() => banner.classList.add('hidden'), 5000); 
+        if (!persistent) errorTimer = setTimeout(() => banner.classList.add('hidden'), 5000); 
     } 
 }
-function hideError() { const banner = document.getElementById('error-banner'); if(banner) banner.classList.add('hidden'); }
+function hideError() { clearTimeout(errorTimer); const banner = document.getElementById('error-banner'); if(banner) banner.classList.add('hidden'); }
 
 function copyWeatherNews(btn) {
     const content = document.getElementById('weather-news-content');
