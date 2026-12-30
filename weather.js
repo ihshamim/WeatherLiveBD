@@ -1,3 +1,9 @@
+function readPreference(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+function savePreference(key,value) {
+    try { localStorage.setItem(key,value); } catch { /* Private browsing can restrict storage. */ }
+}
 // --- PWA Setup (Inline) ---
 const iconUrl = "https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png";
 const manifest = { "name": "Weather Live BD", "short_name": "Weather Live BD", "start_url": window.location.href, "display": "standalone", "background_color": "#0f172a", "theme_color": "#0f172a", "icons": [{ "src": iconUrl, "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] };
@@ -34,7 +40,7 @@ function closeInstallModal() {
 }
 
 function dismissInstallModal() {
-    localStorage.setItem('pwaPromptDismissed', Date.now().toString());
+    savePreference('pwaPromptDismissed', Date.now().toString());
     closeInstallModal();
 }
 
@@ -63,7 +69,7 @@ const state = {
     previousData: null,
     originalCurrent: null, 
     isFahrenheit: false,
-    lang: localStorage.getItem('weather-language') === 'en' ? 'en' : 'bn', 
+    lang: readPreference('weather-language') === 'en' ? 'en' : 'bn', 
     lat: 23.8103, // Dhaka
     lng: 90.4125,
     locationName: "Dhaka, Bangladesh",
@@ -105,7 +111,7 @@ const translations = {
         weather: { clear: "Clear Sky", partlyCloudy: "Partly Cloudy", foggy: "Foggy", drizzle: "Drizzle", rain: "Rain", snow: "Snow", showers: "Showers", thunderstorm: "Thunderstorm", unknown: "Unknown" },
         alerts: { heat: "Extreme Heat Warning!", storm: "Storm Warning!", rain: "Heavy Rain Warning!" },
         chart: { temp: "Temperature", wind: "Wind Speed" },
-        quickControls: "Quick Controls", weatherNewsTitle: "Weather Report", copyBtn: "Copy", copied: "Copied!"
+        firstCity:'City 1', secondCity:'City 2', compareNow:'Compare now', here:'Current location', metric:'Metric',cmpTemp:'Temp',cmpWind:'Wind',cmpRain:'Rain', quickControls: "Quick Controls" , weatherNewsTitle: "Weather Report", copyBtn: "Copy", copied: "Copied!"
     },
     bn: {
         level3: "প্রিমিয়াম ফোরকাস্ট", premium: "স্মার্ট পূর্বাভাস", searchPlaceholder: "শহর খুঁজুন...",
@@ -132,7 +138,7 @@ const translations = {
         weather: { clear: "পরিষ্কার আকাশ", partlyCloudy: "আংশিক মেঘলা", foggy: "কুয়াশাচ্ছন্ন", drizzle: "গুঁড়ি বৃষ্টি", rain: "বৃষ্টি", snow: "তুষারপাত", showers: "ভারী বৃষ্টি", thunderstorm: "বজ্রঝড়", unknown: "অজানা" },
         alerts: { heat: "তীব্র তাপপ্রবাহের সতর্কতা!", storm: "ঝড়ের সতর্কতা!", rain: "ভারী বৃষ্টির সতর্কতা!" },
         chart: { temp: "তাপমাত্রা", wind: "বাতাসের গতি" },
-        quickControls: "কুইক কন্ট্রোলস", weatherNewsTitle: "আবহাওয়ার খবর", copyBtn: "কপি", copied: "কপি হয়েছে!"
+        firstCity:'প্রথম শহর', secondCity:'দ্বিতীয় শহর', compareNow:'তুলনা করুন', here:'বর্তমান অবস্থান', metric:'সূচক',cmpTemp:'তাপমাত্রা',cmpWind:'বাতাস',cmpRain:'বৃষ্টি', quickControls: "কুইক কন্ট্রোলস" , weatherNewsTitle: "আবহাওয়ার খবর", copyBtn: "কপি", copied: "কপি হয়েছে!"
     }
 };
 
@@ -237,10 +243,11 @@ document.addEventListener('DOMContentLoaded', () => {
     startLiveClock();
  
 
-    const cached = localStorage.getItem('weatherDataCache');
+    const cached = readPreference('weatherDataCache');
     if(cached) {
         try {
             const parsed = JSON.parse(cached);
+            if (!parsed.timestamp || Date.now() - parsed.timestamp > 900000) throw Error('Expired forecast');
             state.data = parsed.data; 
             state.previousData = parsed.data; 
             state.lat = parsed.lat; state.lng = parsed.lng;
@@ -266,20 +273,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // --- Number Counting Animation ---
-function animateValue(obj, start, end, duration) {
-    if(!obj || isNaN(end)) return;
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ obj.textContent = Number(end).toFixed(1); return; }
-    let startTimestamp = null;
-    const step = (timestamp) => {
-        if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-        const easeOut = 1 - Math.pow(1 - progress, 4); 
-        const currentVal = (easeOut * (end - start) + start);
-        obj.innerHTML = currentVal.toFixed(1);
-        if (progress < 1) { window.requestAnimationFrame(step); }
-        else { obj.innerHTML = end.toFixed(1); }
-    };
-    window.requestAnimationFrame(step);
+function revealTemperature(el, value) {
+    const next = Number.isFinite(value) ? value.toFixed(1) : '--';
+    if (el.textContent === next) return;
+    el.textContent = next;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.animate([{opacity:.72,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+    }
 }
 
 // --- Live Clock & Dates ---
@@ -404,7 +404,8 @@ function getTodayString() { const d = new Date(); return `${d.getFullYear()}-${S
 function addDays(dateStr, days) { const d = new Date(dateStr + "T00:00:00"); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function cToF(c) { return (c * 9/5) + 32; }
 
-function quickCity(name, lat, lng) { 
+function quickCity(name, lat, lng) {
+    cancelSearch(); 
     state.lat = lat; state.lng = lng; state.locationName = name; 
     const cityInputEl = document.getElementById('city-input'); if (cityInputEl) cityInputEl.value = ''; 
     state.selectedDate = getTodayString(); document.querySelectorAll('.date-input').forEach(input => input.value = state.selectedDate); 
@@ -414,7 +415,7 @@ function quickCity(name, lat, lng) {
 
 // --- Theme & Lang ---
 const themePicker = document.getElementById('theme-mode');
-try { themePicker.value = localStorage.getItem('wbd-mode') || 'auto'; } catch {}
+try { themePicker.value = readPreference('wbd-mode') || 'auto'; } catch {}
 function checkDayNightTheme() {
     const hour = new Date().getHours();
     const dark = themePicker.value === 'dark' || (themePicker.value === 'auto' && (hour >= 18 || hour < 6));
@@ -422,7 +423,7 @@ function checkDayNightTheme() {
     document.querySelector('meta[name="theme-color"]').content = dark ? '#0b182c' : '#eef6ff';
 }
 themePicker.addEventListener('change', () => {
-    try { localStorage.setItem('wbd-mode',themePicker.value); } catch {}
+    try { savePreference('wbd-mode',themePicker.value); } catch {}
     checkDayNightTheme();
     if (state.data?.current) {
         const c = state.data.current;
@@ -443,7 +444,7 @@ function applyLanguageUI() {
     const labels = state.lang==='bn'?['অটো','লাইট','ডার্ক']:['Auto','Light','Dark'];
     Array.from(themePicker.options).forEach((opt,i)=>opt.textContent=labels[i]);
     document.documentElement.lang = state.lang;
-    try { localStorage.setItem('weather-language',state.lang); } catch {}
+    try { savePreference('weather-language',state.lang); } catch {}
     if (state.lang === 'bn') { 
         document.body.classList.remove('font-sans'); document.body.classList.add('font-bn'); 
         document.querySelectorAll('.lang-label').forEach(el => el.innerText = 'EN'); 
@@ -462,11 +463,15 @@ function applyLanguageUI() {
 function initDateInput() { 
     const dateInputs = document.querySelectorAll('.date-input'); if(dateInputs.length === 0) return; 
     const today = getTodayString(); state.selectedDate = today; 
-    const minD = new Date(); minD.setDate(minD.getDate() - 90); const maxD = new Date(); maxD.setDate(maxD.getDate() + 14); 
-    dateInputs.forEach(input => { input.value = today; input.min = minD.toISOString().split('T')[0]; input.max = maxD.toISOString().split('T')[0]; });
+    dateInputs.forEach(input => {
+        input.value = today;
+        input.min = addDays(today, -90);
+        input.max = addDays(today, 14);
+    });
 }
 
-function handleDateChange(inputEl) { 
+function handleDateChange(inputEl) {
+    cancelSearch(); 
     if (inputEl && inputEl.value) { 
         state.selectedDate = inputEl.value; document.querySelectorAll('.date-input').forEach(input => input.value = state.selectedDate);
         state.tempAnimateDone = false; fetchWeather(); 
@@ -475,6 +480,7 @@ function handleDateChange(inputEl) {
 
 // --- Geolocation & Map ---
 function initGeolocation(force = false) {
+    cancelSearch();
     const icons = document.querySelectorAll('.geo-icon');
     if(force && icons.length) { icons.forEach(icon => { icon.classList.remove('ph-crosshair'); icon.classList.add('ph-spinner', 'animate-spin'); }); }
 
@@ -511,8 +517,8 @@ function initGeolocation(force = false) {
 }
 
 async function reverseGeocode(lat, lng) {
-    try { const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=${state.lang}`); const data = await res.json(); state.locationName = data.address.city || data.address.state_district || data.address.town || data.address.country || "Detected Location"; } 
-    catch(e) { state.locationName = state.lang === 'bn' ? "নির্বাচিত স্থান" : "Selected Location"; }
+    try { const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=${state.lang}`); const data = await res.json(); if(lat!==state.lat || lng!==state.lng) return; state.locationName = data.address.city || data.address.state_district || data.address.town || data.address.country || "Detected Location"; } 
+    catch(e) { if(lat!==state.lat || lng!==state.lng) return; state.locationName = state.lang === 'bn' ? "নির্বাচিত স্থান" : "Selected Location"; }
 }
 
 function initMap() {
@@ -525,6 +531,7 @@ function initMap() {
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {maxZoom:18,attribution:'Tiles © <a href="https://www.arcgis.com/home/item.html?id=30e5fe3149c34df1ba922e6f5bbf808f">Esri &amp; contributors</a>'}).addTo(state.mapInstance);
         state.mapMarker = L.marker([state.lat, state.lng]).addTo(state.mapInstance);
         state.mapInstance.on('click', async function(e) {
+    cancelSearch();
             state.lat = e.latlng.lat;
             state.lng = e.latlng.lng;
             state.mapMarker.setLatLng(e.latlng);
@@ -538,23 +545,42 @@ function initMap() {
     setTimeout(() => { if(state.mapInstance) state.mapInstance.invalidateSize(); }, 800);
 }
 
+let searchId = 0;
+function cancelSearch() {
+    searchId++;
+    document.getElementById('search-icon').className = 'ph ph-arrow-right text-lg';
+}
 async function handleLocationSearch() {
+    cancelSearch();
+    const id = searchId;
     const cityInputEl = document.getElementById('city-input'); if(!cityInputEl) return;
     const cityInput = cityInputEl.value.trim(); if (!cityInput) return;
+    const aliases = {
+        ঢাকা:'dhaka', চট্টগ্রাম:'chittagong', chattogram:'chittagong', সিলেট:'sylhet',
+        রাজশাহী:'rajshahi', খুলনা:'khulna', বরিশাল:'barishal', barisal:'barishal',
+        রংপুর:'rangpur', ময়মনসিংহ:'mymensingh', গাজীপুর:'gazipur',
+        কুমিল্লা:'comilla', cumilla:'comilla', নারায়ণগঞ্জ:'narayanganj', বগুড়া:'bogra', bogura:'bogra'
+    };
+    const query = cityInput.toLowerCase().normalize('NFC');
+    const match = [...document.querySelectorAll('#city-carousel button')].find(button =>
+        button.textContent.trim().toLowerCase() === (aliases[query] || query));
+    if (match) { match.click(); return; }
     const searchIcon = document.getElementById('search-icon'); if(searchIcon) { searchIcon.className = 'ph ph-spinner animate-spin text-lg'; }
     try {
         const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityInput)}&count=1&language=${state.lang}&format=json`);
         const data = await res.json();
+        if (id !== searchId) return;
         if (!data.results || data.results.length === 0) { showError(state.lang === 'bn' ? "শহর পাওয়া যায়নি!" : "City not found."); return; }
         state.lat = data.results[0].latitude; state.lng = data.results[0].longitude;
         state.locationName = `${data.results[0].name}${data.results[0].country ? ', ' + data.results[0].country : ''}`;
         cityInputEl.value = ''; state.selectedDate = getTodayString(); document.querySelectorAll('.date-input').forEach(input => input.value = state.selectedDate); 
         state.tempAnimateDone = false; await fetchWeather();
-    } catch (e) { showError(state.lang === 'bn' ? "সার্চ ব্যর্থ হয়েছে" : "Search failed."); } 
-    finally { if (searchIcon) { searchIcon.className = 'ph ph-arrow-right text-lg'; } }
+    } catch (e) { if (id !== searchId) return; showError(state.lang === 'bn' ? "সার্চ ব্যর্থ হয়েছে" : "Search failed."); } 
+    finally { if (id === searchId && searchIcon) { searchIcon.className = 'ph ph-arrow-right text-lg'; } }
 }
 
 function forceRefresh() {
+    cancelSearch();
     state.selectedDate = getTodayString();
     document.querySelectorAll('.date-input').forEach(input => input.value = state.selectedDate);
     state.viewingHourIndex = undefined;
@@ -567,6 +593,7 @@ function forceRefresh() {
 let latestRequest = 0;
 async function fetchWeather() {
     const request = ++latestRequest;
+    document.getElementById('dashboard-content').setAttribute('aria-busy','true');
     const refreshIcons = document.querySelectorAll('.refresh-icon'); refreshIcons.forEach(icon => icon.classList.add('animate-spin'));
     const content = document.getElementById('dashboard-content'); const loader = document.getElementById('skeleton-loader');
 
@@ -601,12 +628,15 @@ async function fetchWeather() {
         state.originalCurrent = null; // Reset real current data on fresh fetch
         state.previousData = state.data; 
         state.data = data; 
-        if (isToday) localStorage.setItem('weatherDataCache', JSON.stringify({ timestamp: Date.now(), data: state.data, lat: state.lat, lng: state.lng, locName: state.locationName }));
+        if (isToday) savePreference('weatherDataCache', JSON.stringify({ timestamp: Date.now(), data: state.data, lat: state.lat, lng: state.lng, locName: state.locationName }));
         if(loader) loader.classList.add('hidden');
 
         if(content) { 
             content.classList.remove('hidden'); content.classList.add('flex'); checkDayNightTheme(); requestAnimationFrame(highlightSection);
-            if(!state.tempAnimateDone) { document.querySelectorAll('.stagger-item').forEach(el => { el.classList.remove('animating-in'); void el.offsetWidth; el.classList.add('animating-in'); }); }
+            if (!content.dataset.revealed) {
+                content.dataset.revealed = '1';
+                content.querySelectorAll('.stagger-item').forEach(el=>el.classList.add('animating-in'));
+            }
             try { renderAll(); } catch(e){ console.error("Render UI error:", e); }
             initMap(); 
 
@@ -624,7 +654,12 @@ async function fetchWeather() {
             document.getElementById('weather-desc').innerText = "Data Unavailable";
         }
         state.retryTimeout = setTimeout(fetchWeather, 30000);
-    } finally { if (request === latestRequest) refreshIcons.forEach(icon => icon.classList.remove('animate-spin')); }
+    } finally {
+        if (request === latestRequest) {
+            content?.removeAttribute('aria-busy');
+            refreshIcons.forEach(icon => icon.classList.remove('animate-spin'));
+        }
+    }
 }
 
 function renderAll() {
@@ -679,11 +714,11 @@ function checkAndSendPushNotification() {
 
     if (shouldNotify) {
         const lastNotifKey = `lastNotif_${title}`;
-        const lastNotifTime = localStorage.getItem(lastNotifKey);
+        const lastNotifTime = readPreference(lastNotifKey);
 
         if (!lastNotifTime || (Date.now() - parseInt(lastNotifTime)) > (3 * 60 * 60 * 1000)) {
             sendPushNotification(title, body);
-            localStorage.setItem(lastNotifKey, Date.now().toString());
+            savePreference(lastNotifKey, Date.now().toString());
         }
     }
 }
@@ -1037,7 +1072,14 @@ function renderBriefingFeed() {
 function openCompareModal() {
     const modal = document.getElementById('compare-modal'); const cmpRes = document.getElementById('cmp-results'); if(!modal) return; if(cmpRes) cmpRes.classList.add('hidden');
     const select1 = document.getElementById('cmp-city1-select');
-    if(select1) { let found = false; Array.from(select1.options).forEach(opt => { if(opt.value !== 'current' && Math.abs(parseFloat(opt.value.split(',')[0]) - state.lat) < 0.1) { opt.selected = true; found = true; } }); if(!found) select1.value = 'current'; }
+    const other = document.getElementById('cmp-city2-select');
+    select1.value = [...select1.options].find(o => {
+        const [lat,lng] = o.value.split(',').map(Number);
+        return Math.abs(lat-state.lat)<0.005 && Math.abs(lng-state.lng)<0.005;
+    })?.value || 'current';
+    if (select1.value === other.value) other.selectedIndex = other.selectedIndex === 0 ? 1 : 0;
+    document.getElementById('cmp-error').textContent = '';
+    document.querySelector('#compare-modal .overflow-y-auto').scrollTop = 0;
 
     document.body.style.overflow = 'hidden';
 
@@ -1053,16 +1095,32 @@ function closeCompareModal() {
     }, 400); 
 }
 
-async function runComparison() {
+async function runComparison(btn) {
+    if (btn.getAttribute('aria-busy') === 'true') return;
     const select1 = document.getElementById('cmp-city1-select'); const select2 = document.getElementById('cmp-city2-select'); if(!select1 || !select2) return;
     const val1 = select1.value; const val2 = select2.value;
     const name1 = val1 === 'current' ? state.locationName.split(',')[0] : select1.options[select1.selectedIndex].text; const name2 = select2.options[select2.selectedIndex].text;
-    const btn = event.currentTarget; const originalText = btn.innerHTML; btn.innerHTML = '<i class="ph ph-spinner animate-spin text-2xl mx-auto" aria-hidden="true"></i>';
-
+    const error = document.getElementById('cmp-error');
+    const results = document.getElementById('cmp-results');
+    results.classList.add('hidden');
+    error.textContent = '';
+    const first = val1 === 'current' ? [state.lat,state.lng].join(',') : val1;
+    if (first === val2) {
+        error.textContent = state.lang === 'bn' ? 'দুটি আলাদা শহর বেছে নিন।' : 'Choose two different cities.';
+        return;
+    }
+    const originalText = btn.innerHTML;
+    select1.disabled = select2.disabled = true;
+    btn.setAttribute('aria-busy','true');
+    btn.textContent = state.lang === 'bn' ? 'তথ্য আসছে…' : 'Loading…';
     try {
-        let data1 = state.data.current;
-        if(val1 !== 'current') { const [l1, g1] = val1.split(','); const res1 = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l1}&longitude=${g1}&current=temperature_2m,precipitation,wind_speed_10m&timezone=auto`); const d1 = await res1.json(); data1 = d1.current; }
-        const [l2, g2] = val2.split(','); const res2 = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l2}&longitude=${g2}&current=temperature_2m,precipitation,wind_speed_10m&timezone=auto`); const d2 = await res2.json(); const data2 = d2.current;
+        const loadCurrent = async value => {
+            const [lat,lng] = value.split(',');
+            const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,precipitation,wind_speed_10m&timezone=auto`, {signal:AbortSignal.timeout(16000)});
+            if (!response.ok) throw Error('Comparison unavailable');
+            return (await response.json()).current;
+        };
+        const [data1,data2] = await Promise.all([loadCurrent(first), loadCurrent(val2)]);
 
         const resC1 = document.getElementById('res-c1'); const resC2 = document.getElementById('res-c2'); if(resC1) resC1.innerText = name1; if(resC2) resC2.innerText = name2;
         let t1 = state.isFahrenheit ? cToF(data1.temperature_2m) : data1.temperature_2m; let t2 = state.isFahrenheit ? cToF(data2.temperature_2m) : data2.temperature_2m;
@@ -1084,8 +1142,15 @@ async function runComparison() {
 
         const box = document.getElementById('cmp-winner-box'); 
         if(box) { box.innerText = winText; box.className = "mt-8 p-5 rounded-2xl text-center font-black text-base sm:text-lg bg-gradient-to-r from-emerald-500/20 to-teal-600/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shadow-inner"; }
-        const cmpResults = document.getElementById('cmp-results'); if(cmpResults) cmpResults.classList.remove('hidden');
-    } catch(e) { showError(state.lang==='bn'?"ডেটা আনতে সমস্যা হয়েছে":"Failed to fetch data."); } finally { btn.innerHTML = originalText; }
+        results.classList.remove('hidden');
+        results.scrollIntoView({block:'nearest'});
+    } catch {
+        error.textContent = state.lang==='bn' ? 'তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।' : 'Unable to compare. Please retry.';
+    } finally {
+        btn.disabled = select1.disabled = select2.disabled = false;
+        btn.removeAttribute('aria-busy');
+        btn.innerHTML = originalText;
+    }
 }
 
 // --- UI Updaters ---
@@ -1101,10 +1166,10 @@ function updateDashboardUI() {
 
     if(currentTempEl) {
         if(!state.tempAnimateDone) {
-            animateValue(currentTempEl, 0, displayTemp, 2000);
+            revealTemperature(currentTempEl,displayTemp);
             state.tempAnimateDone = true;
         } else {
-            currentTempEl.innerText = displayTemp.toFixed(1);
+            revealTemperature(currentTempEl,displayTemp);
         }
     }
     document.querySelectorAll('.unit-display').forEach(el => el.innerText = state.isFahrenheit ? '°F' : '°C');
@@ -1707,13 +1772,6 @@ function selectHour(idx) {
 
     state.tempAnimateDone = false; 
 
-    // Re-trigger visual animations so it feels like a date change
-    document.querySelectorAll('.stagger-item').forEach(el => { 
-        el.classList.remove('animating-in'); 
-        void el.offsetWidth; 
-        el.classList.add('animating-in'); 
-    });
-
     updateDashboardUI();
 
     const container = document.getElementById('hourly-timeline');
@@ -2014,3 +2072,40 @@ document.addEventListener('keydown', event => {
     ];
     dialogs.find(([id])=> document.getElementById(id)?.classList.contains('flex'))?.[1]();
 });
+
+document.getElementById('city-input').addEventListener('input',cancelSearch);
+document.body.append(document.getElementById('copy-toast'));
+for (const input of document.querySelectorAll('#compare-modal select')) {
+    input.addEventListener('change',()=>{
+        document.getElementById('cmp-error').textContent = '';
+        document.getElementById('cmp-results').classList.add('hidden');
+    });
+}
+for (const dialog of document.querySelectorAll('[role=dialog]')) {
+    let opener;
+    const heading = dialog.querySelector('h2');
+    if (heading) {
+        heading.id ||= dialog.id+'-title';
+        dialog.setAttribute('aria-labelledby',heading.id);
+    } else dialog.setAttribute('aria-label','Weather Live BD');
+    let visible = false;
+    new MutationObserver(()=>{
+        const open = !dialog.classList.contains('hidden');
+        if (open === visible) return;
+        visible = open;
+        if (open) {
+            opener = document.activeElement;
+            dialog.querySelector('.overflow-y-auto')?.scrollTo(0,0);
+            dialog.querySelector('button')?.focus({preventScroll:true});
+        } else opener?.focus({preventScroll:true});
+    }).observe(dialog,{attributes:true,attributeFilter:['class']});
+    dialog.addEventListener('keydown',event=>{
+        if (event.key !== 'Tab') return;
+        const controls = [...dialog.querySelectorAll('button,select,input,a[href],[tabindex="0"]')].filter(el=>el.offsetWidth && !el.disabled);
+        const start = controls[0], end = controls.at(-1);
+        if (event.shiftKey ? document.activeElement===start : document.activeElement===end) {
+            event.preventDefault();
+            (event.shiftKey ? end : start)?.focus();
+        }
+    });
+}

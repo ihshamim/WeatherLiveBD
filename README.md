@@ -5,7 +5,7 @@
 
 ## Weather Live BD
 
-[Open the live dashboard](https://ihshamim.github.io/WeatherBD/) · Choose Auto, Light or Dark from the header.
+[Open the live dashboard](https://ihshamim.github.io/WeatherLiveBD/) · Choose Auto, Light or Dark from the header.
 
 ## Explore
 
@@ -46,4 +46,4 @@ Location access is optional. Searches and coordinates are sent to external provi
 
 ---
 
-Built by [IH Shamim](https://github.com/ihshamim) · [Report a problem](https://github.com/ihshamim/WeatherBD/issues)
+Built by [IH Shamim](https://github.com/ihshamim) · [Report a problem](https://github.com/ihshamim/WeatherLiveBD/issues)

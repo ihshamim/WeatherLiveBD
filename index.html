@@ -95,7 +95,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
     <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
 
-    <link rel="stylesheet" href="./weather.css?v=2">
+    <link rel="stylesheet" href="./weather.css?v=3">
 
 <script>
     try {
@@ -131,7 +131,7 @@
                 <!-- Search -->
                 <div class="flex items-center bg-white/50 dark:bg-black/20 hover:bg-white/80 dark:hover:bg-black/40 transition-colors rounded-2xl h-11 px-1 border border-gray-300/50 dark:border-white/10 shadow-inner flex-grow sm:flex-grow-0 min-w-[200px] group focus-within:ring-2 focus-within:ring-indigo-400/50">
                     <i class="ph ph-magnifying-glass text-indigo-500 dark:text-indigo-300 text-lg ml-2 group-focus-within:text-indigo-600 transition-colors" aria-hidden="true"></i>
-                    <input type="search" id="city-input" aria-label="Search for a city" placeholder="Search city..." class="flex-1 sm:w-40 bg-transparent border-none outline-none text-sm font-bold text-gray-800 dark:text-gray-200 px-2 h-full placeholder-gray-500/70" onkeypress="if(event.key === 'Enter') handleLocationSearch()">
+                    <input type="search" id="city-input" aria-label="Search for a city" placeholder="Search city..." class="flex-1 sm:w-40 bg-transparent border-none outline-none text-sm font-bold text-gray-800 dark:text-gray-200 px-2 h-full placeholder-gray-500/70" onkeydown="if(!event.isComposing && event.key === 'Enter') handleLocationSearch()">
                     <button aria-label="Search button" onclick="handleLocationSearch()" class="h-9 w-9 flex items-center justify-center hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-500 rounded-xl transition-all text-indigo-600 dark:text-indigo-300 mr-1 shadow-sm">
                         <i id="search-icon" class="ph ph-arrow-right text-lg"></i>
                     </button>
@@ -186,7 +186,7 @@
                     <button onclick="quickCity('Rajshahi', 24.3636, 88.6241)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Rajshahi</button>
                     <button onclick="quickCity('Khulna', 22.8456, 89.5403)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Khulna</button>
                     <button onclick="quickCity('Barishal', 22.7010, 90.3535)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Barishal</button>
-                    <button onclick="quickCity('Rangpur', 24.7471, 89.3946)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Rangpur</button>
+                    <button onclick="quickCity('Rangpur', 25.74664, 89.25166)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Rangpur</button>
                     <button onclick="quickCity('Mymensingh', 24.7471, 90.4203)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Mymensingh</button>
                     <button onclick="quickCity('Gazipur', 23.9999, 90.4203)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Gazipur</button>
                     <button onclick="quickCity('Comilla', 23.4607, 91.1809)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Comilla</button>
@@ -199,7 +199,7 @@
                     <button onclick="quickCity('Rajshahi', 24.3636, 88.6241)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Rajshahi</button>
                     <button onclick="quickCity('Khulna', 22.8456, 89.5403)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Khulna</button>
                     <button onclick="quickCity('Barishal', 22.7010, 90.3535)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Barishal</button>
-                    <button onclick="quickCity('Rangpur', 24.7471, 89.3946)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Rangpur</button>
+                    <button onclick="quickCity('Rangpur', 25.74664, 89.25166)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Rangpur</button>
                     <button onclick="quickCity('Mymensingh', 24.7471, 90.4203)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Mymensingh</button>
                     <button onclick="quickCity('Gazipur', 23.9999, 90.4203)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Gazipur</button>
                     <button onclick="quickCity('Comilla', 23.4607, 91.1809)" class="whitespace-nowrap px-4 py-2 bg-white/50 dark:bg-black/30 border border-white/60 dark:border-white/10 rounded-full text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-600 transition-all shadow-sm flex-shrink-0 cursor-pointer">Comilla</button>
@@ -645,16 +645,16 @@
                 
                 <div class="flex flex-col md:flex-row gap-4 mb-8">
                     <div class="flex-1 bg-white/70 dark:bg-black/40 p-5 rounded-3xl border border-white/80 dark:border-white/10 focus-within:ring-2 ring-emerald-400/50 shadow-sm text-center transition-all hover:scale-[1.01]">
-                        <label for="cmp-city1-select" class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 block">City 1</label>
+                        <label for="cmp-city1-select" class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 block"><span data-i18n="firstCity">City 1</span></label>
                         <select id="cmp-city1-select" class="w-full bg-transparent border-b-2 border-emerald-300/50 focus:border-emerald-500 dark:border-gray-700 dark:focus:border-emerald-500 font-black text-xl sm:text-2xl text-emerald-600 dark:text-emerald-400 outline-none pb-2 cursor-pointer text-center appearance-none transition-colors">
-                            <option value="current">Current Location</option>
+                            <option value="current" data-i18n="here">Current Location</option>
                             <option value="23.8103,90.4125">Dhaka</option>
                             <option value="22.3569,91.7832">Chittagong</option>
                             <option value="24.8949,91.8687">Sylhet</option>
                             <option value="24.3636,88.6241">Rajshahi</option>
                             <option value="22.8456,89.5403">Khulna</option>
                             <option value="22.7010,90.3535">Barishal</option>
-                            <option value="24.7471,89.3946">Rangpur</option>
+                            <option value="25.74664,89.25166">Rangpur</option>
                             <option value="24.7471,90.4203">Mymensingh</option>
                             <option value="23.9999,90.4203">Gazipur</option>
                             <option value="23.4607,91.1809">Comilla</option>
@@ -665,7 +665,7 @@
                     </div>
                     <div class="flex items-center justify-center py-2 md:py-0"><div class="p-3 bg-gray-100 dark:bg-gray-800 rounded-full shadow-inner ring-1 ring-black/5 dark:ring-white/10"><i class="ph-fill ph-swords text-2xl text-gray-400" aria-hidden="true"></i></div></div>
                     <div class="flex-1 bg-white/70 dark:bg-black/40 p-5 rounded-3xl border border-white/80 dark:border-white/10 focus-within:ring-2 ring-emerald-400/50 shadow-sm text-center transition-all hover:scale-[1.01]">
-                        <label for="cmp-city2-select" class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 block">City 2</label>
+                        <label for="cmp-city2-select" class="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-3 block"><span data-i18n="secondCity">City 2</span></label>
                         <select id="cmp-city2-select" class="w-full bg-transparent border-b-2 border-emerald-300/50 focus:border-emerald-500 dark:border-gray-700 dark:focus:border-emerald-500 font-black text-xl sm:text-2xl text-emerald-600 dark:text-emerald-400 outline-none pb-2 cursor-pointer text-center appearance-none transition-colors">
                             <option value="23.8103,90.4125">Dhaka</option>
                             <option value="22.3569,91.7832">Chittagong</option>
@@ -673,7 +673,7 @@
                             <option value="24.3636,88.6241">Rajshahi</option>
                             <option value="22.8456,89.5403">Khulna</option>
                             <option value="22.7010,90.3535">Barishal</option>
-                            <option value="24.7471,89.3946">Rangpur</option>
+                            <option value="25.74664,89.25166">Rangpur</option>
                             <option value="24.7471,90.4203">Mymensingh</option>
                             <option value="23.9999,90.4203">Gazipur</option>
                             <option value="23.4607,91.1809">Comilla</option>
@@ -684,31 +684,32 @@
                     </div>
                 </div>
                 
-                <button onclick="runComparison()" class="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-lg font-black rounded-2xl shadow-lg shadow-emerald-500/40 hover:shadow-emerald-500/60 hover:scale-[1.01] transition-all uppercase tracking-widest flex justify-center items-center gap-2 relative z-10 border border-white/30">
-                    <i class="ph-fill ph-play-circle text-2xl" aria-hidden="true"></i> Compare Now
+                <button onclick="runComparison(this)" class="w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-lg font-black rounded-2xl shadow-lg shadow-emerald-500/40 hover:shadow-emerald-500/60 hover:scale-[1.01] transition-all uppercase tracking-widest flex justify-center items-center gap-2 relative z-10 border border-white/30">
+                    <i class="ph-fill ph-play-circle text-2xl" aria-hidden="true"></i> <span data-i18n="compareNow">Compare Now</span>
                 </button>
                 
+                <p id="cmp-error" role="alert" class="text-center text-red-600 dark:text-red-300"></p>
                 <div id="cmp-results" class="hidden mt-8 bg-white/70 dark:bg-black/40 p-6 sm:p-8 rounded-3xl border border-white/80 dark:border-white/10 shadow-inner">
                     <div class="grid grid-cols-3 gap-2 text-center border-b border-gray-200 dark:border-gray-800 pb-4 mb-6">
                         <div class="font-black text-gray-500 text-sm sm:text-base uppercase tracking-widest" id="res-c1">City 1</div>
-                        <div class="font-black text-gray-400 text-[10px] uppercase tracking-widest bg-gray-100 dark:bg-gray-800 rounded-full py-1 shadow-inner">Metric</div>
+                        <div class="font-black text-gray-400 text-[10px] uppercase tracking-widest bg-gray-100 dark:bg-gray-800 rounded-full py-1 shadow-inner"><span data-i18n="metric">Metric</span></div>
                         <div class="font-black text-gray-500 text-sm sm:text-base uppercase tracking-widest" id="res-c2">City 2</div>
                     </div>
                     
                     <div class="space-y-3">
                         <div class="grid grid-cols-3 gap-3 text-center py-4 items-center bg-white/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-white/80 dark:border-white/5 hover:scale-[1.01] transition-transform">
                             <div class="font-black text-2xl text-gray-900 dark:text-white" id="cmp-t1">--°</div>
-                            <div class="font-black text-gray-500 text-[10px] uppercase flex flex-col items-center tracking-widest"><i class="ph-fill ph-thermometer text-orange-500 text-2xl mb-1 drop-shadow-sm" aria-hidden="true"></i> Temp</div>
+                            <div class="font-black text-gray-500 text-[10px] uppercase flex flex-col items-center tracking-widest"><i class="ph-fill ph-thermometer text-orange-500 text-2xl mb-1 drop-shadow-sm" aria-hidden="true"></i> <span data-i18n="cmpTemp">Temp</span></div>
                             <div class="font-black text-2xl text-gray-900 dark:text-white" id="cmp-t2">--°</div>
                         </div>
                         <div class="grid grid-cols-3 gap-3 text-center py-4 items-center bg-white/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-white/80 dark:border-white/5 hover:scale-[1.01] transition-transform">
                             <div class="font-black text-lg text-gray-900 dark:text-white" id="cmp-r1">-- mm</div>
-                            <div class="font-black text-gray-500 text-[10px] uppercase flex flex-col items-center tracking-widest"><i class="ph-fill ph-cloud-rain text-blue-500 text-2xl mb-1 drop-shadow-sm" aria-hidden="true"></i> Rain</div>
+                            <div class="font-black text-gray-500 text-[10px] uppercase flex flex-col items-center tracking-widest"><i class="ph-fill ph-cloud-rain text-blue-500 text-2xl mb-1 drop-shadow-sm" aria-hidden="true"></i> <span data-i18n="cmpRain">Rain</span></div>
                             <div class="font-black text-lg text-gray-900 dark:text-white" id="cmp-r2">-- mm</div>
                         </div>
                         <div class="grid grid-cols-3 gap-3 text-center py-4 items-center bg-white/80 dark:bg-gray-800/80 rounded-2xl shadow-sm border border-white/80 dark:border-white/5 hover:scale-[1.01] transition-transform">
                             <div class="font-black text-lg text-gray-900 dark:text-white" id="cmp-w1">-- km/h</div>
-                            <div class="font-black text-gray-500 text-[10px] uppercase flex flex-col items-center tracking-widest"><i class="ph-fill ph-wind text-teal-500 text-2xl mb-1 drop-shadow-sm" aria-hidden="true"></i> Wind</div>
+                            <div class="font-black text-gray-500 text-[10px] uppercase flex flex-col items-center tracking-widest"><i class="ph-fill ph-wind text-teal-500 text-2xl mb-1 drop-shadow-sm" aria-hidden="true"></i> <span data-i18n="cmpWind">Wind</span></div>
                             <div class="font-black text-lg text-gray-900 dark:text-white" id="cmp-w2">-- km/h</div>
                         </div>
                     </div>
@@ -762,6 +763,6 @@
         </div>
     </div>
 
-    <script src="./weather.js?v=2"></script>
+    <script src="./weather.js?v=3"></script>
 </body>
 </html>
