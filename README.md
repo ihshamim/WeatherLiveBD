@@ -1,7 +1,11 @@
-![WeatherBD • Bangladesh weather](sky.svg)
+![Weather Live BD • Bangladesh weather](sky.svg)
 
 <p align="center"><strong>বাংলায় ও ইংরেজিতে বাংলাদেশের আবহাওয়া</strong><br>
 <a href="#explore">Explore</a> · <a href="#run-locally">Run locally</a> · <a href="#project-files">Project files</a> · <a href="#data-and-privacy">Data and privacy</a></p>
+
+## Weather Live BD
+
+[Open the live dashboard](https://ihshamim.github.io/WeatherBD/) · Choose Auto, Light or Dark from the header.
 
 ## Explore
 
@@ -34,7 +38,7 @@ For GitHub Pages, select **Settings → Pages → Deploy from a branch → main 
 
 ## Data and privacy
 
-[Open-Meteo](https://open-meteo.com/) supplies forecasts and city search. Map tiles use [CARTO](https://carto.com/attributions) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+[Open-Meteo](https://open-meteo.com/) supplies forecasts and city search. Map tiles use [Esri World Topographic Map](https://www.arcgis.com/home/item.html?id=30e5fe3149c34df1ba922e6f5bbf808f).
 
 Location access is optional. Searches and coordinates are sent to external providers. The browser can store the last forecast and its location locally. Clear site data to remove them.
 

@@ -1,19 +1,8 @@
 // --- PWA Setup (Inline) ---
 const iconUrl = "https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png";
-const manifest = { "name": "WeatherBD", "short_name": "WeatherBD", "start_url": window.location.href, "display": "standalone", "background_color": "#0f172a", "theme_color": "#0f172a", "icons": [{ "src": iconUrl, "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] };
+const manifest = { "name": "Weather Live BD", "short_name": "Weather Live BD", "start_url": window.location.href, "display": "standalone", "background_color": "#0f172a", "theme_color": "#0f172a", "icons": [{ "src": iconUrl, "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] };
 const manifestUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
 document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${manifestUrl}">`);
-
-const swCode = `
-    const CACHE_NAME = 'weather-bd-v2';
-    self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll([location.href]))); self.skipWaiting(); }); 
-    self.addEventListener('activate', e => self.clients.claim()); 
-    self.addEventListener('fetch', e => { e.respondWith(caches.match(e.request).then(response => response || fetch(e.request))); });
-`;
-if ('serviceWorker' in navigator) { 
-    navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], {type: 'text/javascript'})))
-    .catch(err => console.log('SW Registration failed')); 
-}
 
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -22,27 +11,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
     const btnHeader = document.getElementById('install-btn-header');
     if(btnBottom) btnBottom.classList.remove('hidden');
     if(btnHeader) btnHeader.classList.remove('hidden');
-    triggerPWAInstallPrompt();
 });
-
-function triggerPWAInstallPrompt() {
-    if (!window.matchMedia('(display-mode: standalone)').matches) {
-        const dismissedTime = localStorage.getItem('pwaPromptDismissed');
-        if (!dismissedTime || (Date.now() - parseInt(dismissedTime) > 86400000)) {
-            setTimeout(openInstallModal, 3000); 
-        }
-    }
-}
-
-setTimeout(() => {
-    if (!window.matchMedia('(display-mode: standalone)').matches) {
-        const btnBottom = document.getElementById('install-btn-bottom');
-        const btnHeader = document.getElementById('install-btn-header');
-        if(btnBottom) btnBottom.classList.remove('hidden');
-        if(btnHeader) btnHeader.classList.remove('hidden');
-        triggerPWAInstallPrompt();
-    }
-}, 4000);
 
 function openInstallModal() {
     const modal = document.getElementById('install-modal');
@@ -121,7 +90,7 @@ const translations = {
         probability: "PROBABILITY", relative: "Relative",
         forecast7: "7-Day Forecast", trends24: "24-Hour Trends",
         today: "Today", uvIndex: "UV Index", maxWind: "Peak Wind",
-        interactiveMap: "Interactive Map", mapHint: "Pinch to Zoom (Mobile)",
+        interactiveMap: "Interactive Map", mapHint: "Tap to select",
         locating: "Initializing Atmosphere...", todayAnalytics: "Today's Analytics",
         highestTemp: "High", lowestTemp: "Low", tempRange: "Range",
         sunrise: "Sunrise", sunset: "Sunset", daylight: "Daylight",
@@ -148,7 +117,7 @@ const translations = {
         probability: "সম্ভাবনা", relative: "আপেক্ষিক",
         forecast7: "৭-দিনের পূর্বাভাস", trends24: "২৪-ঘণ্টার ট্রেন্ড",
         today: "আজ", uvIndex: "ইউভি ইনডেক্স", maxWind: "সর্বোচ্চ বাতাস",
-        interactiveMap: "ইন্টারেক্টিভ ম্যাপ", mapHint: "ম্যাপ সরাতে জুম করুন",
+        interactiveMap: "ইন্টারেক্টিভ ম্যাপ", mapHint: "স্থান বাছতে চাপুন",
         locating: "তথ্য খোঁজা হচ্ছে...", todayAnalytics: "আজকের বিশ্লেষণ",
         highestTemp: "সর্বোচ্চ", lowestTemp: "সর্বনিম্ন", tempRange: "পার্থক্য",
         sunrise: "সূর্যোদয়", sunset: "সূর্যাস্ত", daylight: "দিনের আলো",
@@ -266,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupDragScroll();
 
     startLiveClock();
-    requestNotificationPermission(); 
+ 
 
     const cached = localStorage.getItem('weatherDataCache');
     if(cached) {
@@ -288,16 +257,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch(e){}
     }
 
-    if (!state.data) { 
-        initGeolocation(false); 
-        setTimeout(() => { 
-            if(!state.data) {
-                document.getElementById('skeleton-loader').classList.add('hidden');
-                fetchWeather(); 
-            }
-        }, 5000);
-    } 
-    else { fetchWeather(); }
+    // Start immediately. Only request precise location from the location control.
+    fetchWeather();
 
     // Only update data occasionally so it's not draining resources
     state.autoRefreshInterval = setInterval(fetchWeather, 900000); // 15 mins instead of 10
@@ -307,6 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // --- Number Counting Animation ---
 function animateValue(obj, start, end, duration) {
     if(!obj || isNaN(end)) return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ obj.textContent = Number(end).toFixed(1); return; }
     let startTimestamp = null;
     const step = (timestamp) => {
         if (!startTimestamp) startTimestamp = timestamp;
@@ -451,7 +413,23 @@ function quickCity(name, lat, lng) {
 }
 
 // --- Theme & Lang ---
-function checkDayNightTheme() { const hour = new Date().getHours(); if(hour >= 18 || hour <= 5) document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark'); }
+const themePicker = document.getElementById('theme-mode');
+try { themePicker.value = localStorage.getItem('wbd-mode') || 'auto'; } catch {}
+function checkDayNightTheme() {
+    const hour = new Date().getHours();
+    const dark = themePicker.value === 'dark' || (themePicker.value === 'auto' && (hour >= 18 || hour < 6));
+    document.documentElement.classList.toggle('dark',dark);
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#0b182c' : '#eef6ff';
+}
+themePicker.addEventListener('change', () => {
+    try { localStorage.setItem('wbd-mode',themePicker.value); } catch {}
+    checkDayNightTheme();
+    if (state.data?.current) {
+        const c = state.data.current;
+        updateBackgroundFx(c.weather_code,c.is_day,c.temperature_2m);
+        initOrUpdateCharts();
+    }
+});
 function toggleLang() { 
     state.lang = state.lang === 'en' ? 'bn' : 'en'; 
     applyLanguageUI(); 
@@ -461,6 +439,9 @@ function toggleLang() {
     } 
 }
 function applyLanguageUI() {
+    themePicker.setAttribute('aria-label',state.lang==='bn'?'থিম':'Theme');
+    const labels = state.lang==='bn'?['অটো','লাইট','ডার্ক']:['Auto','Light','Dark'];
+    Array.from(themePicker.options).forEach((opt,i)=>opt.textContent=labels[i]);
     document.documentElement.lang = state.lang;
     try { localStorage.setItem('weather-language',state.lang); } catch {}
     if (state.lang === 'bn') { 
@@ -471,7 +452,11 @@ function applyLanguageUI() {
         document.querySelectorAll('.lang-label').forEach(el => el.innerText = 'BN'); 
     }
     const cityInput = document.getElementById('city-input'); if(cityInput) cityInput.placeholder = translations[state.lang].searchPlaceholder;
-    document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); if (translations[state.lang][key]) el.innerText = translations[state.lang][key]; });
+    document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.getAttribute('data-i18n'); const label = translations[state.lang][key];
+        if (!label) return;
+        const text = Array.from(el.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
+        if (text) text.textContent = label;
+        else if (!el.children.length) el.textContent = label; });
 }
 
 function initDateInput() { 
@@ -536,8 +521,8 @@ function initMap() {
     const isMobile = window.innerWidth < 768; 
 
     if(!state.mapInstance) {
-        state.mapInstance = L.map('weather-map', { zoomControl: true, attributionControl: false, scrollWheelZoom: false, dragging: !isMobile, tap: !isMobile }).setView([state.lat, state.lng], 10);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {attribution:'© OpenStreetMap contributors · © CARTO'}).addTo(state.mapInstance);
+        state.mapInstance = L.map('weather-map', { zoomControl: true, attributionControl: true, scrollWheelZoom: false, dragging: !isMobile, tap: !isMobile }).setView([state.lat, state.lng], 10);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {maxZoom:18,attribution:'Tiles © <a href="https://www.arcgis.com/home/item.html?id=30e5fe3149c34df1ba922e6f5bbf808f">Esri &amp; contributors</a>'}).addTo(state.mapInstance);
         state.mapMarker = L.marker([state.lat, state.lng]).addTo(state.mapInstance);
         state.mapInstance.on('click', async function(e) {
             state.lat = e.latlng.lat;
@@ -620,7 +605,7 @@ async function fetchWeather() {
         if(loader) loader.classList.add('hidden');
 
         if(content) { 
-            content.classList.remove('hidden'); content.classList.add('flex'); checkDayNightTheme(); 
+            content.classList.remove('hidden'); content.classList.add('flex'); checkDayNightTheme(); requestAnimationFrame(highlightSection);
             if(!state.tempAnimateDone) { document.querySelectorAll('.stagger-item').forEach(el => { el.classList.remove('animating-in'); void el.offsetWidth; el.classList.add('animating-in'); }); }
             try { renderAll(); } catch(e){ console.error("Render UI error:", e); }
             initMap(); 
@@ -1819,11 +1804,12 @@ function updateBackgroundFx(code, isDay, temp) {
         container.className = isDark ? 'bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-cyan-50 via-blue-100 to-indigo-100 fixed inset-0 z-[-1]'; 
     } else {
         if (meta.type === 'clear-day') container.className = isDark ? 'bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-blue-50 via-sky-100 to-indigo-50 fixed inset-0 z-[-1]'; 
-        else if (meta.type === 'clear-night') container.className = 'bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 fixed inset-0 z-[-1]'; 
+        else if (meta.type === 'clear-night') container.className = !isDark ? 'bg-gradient-to-br from-blue-50 to-indigo-100 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 fixed inset-0 z-[-1]'; 
         else if (meta.type === 'rain' || meta.type === 'thunderstorm') container.className = isDark ? 'bg-gradient-to-br from-slate-950 via-gray-900 to-zinc-900 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-slate-300 via-gray-300 to-slate-400 fixed inset-0 z-[-1]'; 
         else container.className = isDark ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-slate-100 via-gray-100 to-slate-200 fixed inset-0 z-[-1]'; 
     }
 
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const blobColors = {
         'clear-day': ['#fcd34d', '#7dd3fc', '#93c5fd'],
         'clear-night': ['#4f46e5', '#818cf8', '#1e1b4b'],
@@ -1904,7 +1890,8 @@ function initOrUpdateCharts() {
 
     // Premium Chart styling
     Chart.defaults.font.family = chartFont;
-    const commonOptions = { 
+    const commonOptions = {
+        animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:400}, 
         responsive: true, maintainAspectRatio: false, 
         plugins: { 
             legend: { display: false }, 
@@ -2001,13 +1988,29 @@ document.addEventListener('keydown', event => {
 
 const links = [...document.querySelectorAll('.forecast-nav a')];
 function highlightSection() {
+    if (!links[0].offsetWidth) return;
     const active = links.filter(link =>
         document.querySelector(link.hash).getBoundingClientRect().top <= 125
     ).pop() || links[0];
+    if(active.hasAttribute('aria-current')) return;
     for (const link of links) {
         if (link === active) link.setAttribute('aria-current','location');
         else link.removeAttribute('aria-current');
     }
 }
-window.addEventListener('scroll', highlightSection, {passive:true});
+let pendingScroll = false;
+window.addEventListener('scroll', () => {
+    if (pendingScroll) return;
+    pendingScroll = true;
+    requestAnimationFrame(() => { highlightSection(); pendingScroll = false; });
+}, {passive:true});
 window.addEventListener('load', highlightSection);
+
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const dialogs = [
+        ['install-modal',closeInstallModal], ['details-modal',closeDetailsModal],
+        ['briefing-modal',closeBriefingModal], ['compare-modal',closeCompareModal]
+    ];
+    dialogs.find(([id])=> document.getElementById(id)?.classList.contains('flex'))?.[1]();
+});

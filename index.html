@@ -6,28 +6,28 @@
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="WeatherBD">
+    <meta name="apple-mobile-web-app-title" content="Weather Live BD">
     
     <!-- Favicon added here -->
     <link rel="icon" type="image/png" href="https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png">
     <link rel="apple-touch-icon" href="https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png">
 
     <!-- SEO Meta Tags -->
-    <title>WeatherBD | Premium Forecast & Accurate Weather Updates in Bangladesh</title>
-    <meta name="description" content="Get real-time, accurate weather updates, premium forecasts, UV index, flood risks, and daily briefings for all cities in Bangladesh with WeatherBD.">
+    <title>Weather Live BD | Premium Forecast & Accurate Weather Updates in Bangladesh</title>
+    <meta name="description" content="Get real-time, accurate weather updates, premium forecasts, UV index, flood risks, and daily briefings for all cities in Bangladesh with Weather Live BD.">
     <meta name="keywords" content="Weather Bangladesh, Live Weather BD, Bangladesh Forecast, Dhaka Weather, Current Temperature, Rainfall Tracker, Flood Status, UV Index, Weather App">
     <meta name="robots" content="index, follow">
-    <meta name="author" content="WeatherBD">
+    <meta name="author" content="Weather Live BD">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="WeatherBD | Premium Forecast & Accurate Weather Updates">
+    <meta property="og:title" content="Weather Live BD | Premium Forecast & Accurate Weather Updates">
     <meta property="og:description" content="Real-time, accurate weather updates, premium forecasts, and daily briefings for Bangladesh.">
     <meta property="og:image" content="https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png">
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="WeatherBD | Premium Forecast & Accurate Weather Updates">
+    <meta property="twitter:title" content="Weather Live BD | Premium Forecast & Accurate Weather Updates">
     <meta property="twitter:description" content="Real-time, accurate weather updates, premium forecasts, and daily briefings for Bangladesh.">
     <meta property="twitter:image" content="https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png">
 
@@ -36,7 +36,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "WeatherBD",
+      "name": "Weather Live BD",
       "applicationCategory": "WeatherApplication",
       "operatingSystem": "Web",
       "offers": { "@type": "Offer", "price": "0" },
@@ -95,121 +95,15 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
     <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
 
-    <link rel="stylesheet" href="./weather.css">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    <link rel="stylesheet" href="./weather.css?v=2">
+
+<script>
+    try {
+        const mode = localStorage.getItem('wbd-mode') || 'auto';
+        const hour = new Date().getHours();
+        document.documentElement.classList.toggle('dark',mode==='dark'||(mode==='auto'&&(hour>=18||hour<6)));
+    } catch {}
+    </script>
 </head>
 <body class="font-sans text-gray-900 dark:text-gray-100 min-h-screen selection:bg-indigo-500/30 selection:text-indigo-900 dark:selection:text-indigo-100 transition-colors duration-1000 relative">
 
@@ -225,12 +119,14 @@
                         <i class="ph-fill ph-cloud-lightning text-2xl sm:text-3xl animate-pulse"></i>
                     </div>
                     <div class="text-left">
-                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 leading-none drop-shadow-sm">WeatherBD</h1>
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-gray-700 dark:from-white dark:to-gray-300 leading-none drop-shadow-sm">Weather Live BD</h1>
                         <p data-i18n="level3" class="text-[10px] sm:text-xs text-indigo-600 dark:text-indigo-400 font-bold tracking-widest uppercase mt-1 opacity-90">PREMIUM FORECAST</p>
                     </div>
                 </button>
+                <select id="theme-mode" aria-label="Theme">
+                    <option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option>
+                </select>
             </div>
-
             <div class="flex flex-wrap items-center justify-center gap-3 w-full lg:w-auto">
                 <!-- Search -->
                 <div class="flex items-center bg-white/50 dark:bg-black/20 hover:bg-white/80 dark:hover:bg-black/40 transition-colors rounded-2xl h-11 px-1 border border-gray-300/50 dark:border-white/10 shadow-inner flex-grow sm:flex-grow-0 min-w-[200px] group focus-within:ring-2 focus-within:ring-indigo-400/50">
@@ -343,7 +239,7 @@
         </div>
 
         <!-- Main Content -->
-        <main id="dashboard-content" class="hidden w-full flex-col gap-5 sm:gap-6"><nav class="forecast-nav" aria-label="WeatherBD"><div><a href="#view-today"><span lang="bn">আজ</span><span lang="en">Today</span></a><a href="#view-hours"><span lang="bn">ঘণ্টাভিত্তিক</span><span lang="en">Hourly</span></a><a href="#view-atlas"><span lang="bn">মানচিত্র</span><span lang="en">Map</span></a><a href="#view-trends"><span lang="bn">প্রবণতা</span><span lang="en">Trends</span></a><a href="#view-week"><span lang="bn">৭ দিন</span><span lang="en">7 days</span></a></div></nav>
+        <main id="dashboard-content" class="hidden w-full flex-col gap-5 sm:gap-6"><nav class="forecast-nav" aria-label="Weather Live BD"><div><a href="#view-today"><span lang="bn">আজ</span><span lang="en">Today</span></a><a href="#view-hours"><span lang="bn">ঘণ্টাভিত্তিক</span><span lang="en">Hourly</span></a><a href="#view-atlas"><span lang="bn">মানচিত্র</span><span lang="en">Map</span></a><a href="#view-trends"><span lang="bn">প্রবণতা</span><span lang="en">Trends</span></a><a href="#view-week"><span lang="bn">৭ দিন</span><span lang="en">7 days</span></a></div></nav>
             
             <!-- Hero & Today Analytics Grid -->
             <section id="view-today" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
@@ -646,9 +542,9 @@
                 </div>
 
                 <div class="flex justify-between items-center mb-6 relative z-10">
-                    <h2 data-i18n="weatherNewsTitle" class="text-base sm:text-lg font-black text-gray-800 dark:text-gray-200 uppercase tracking-tight flex items-center gap-3">
+                    <h2 class="text-base sm:text-lg font-black text-gray-800 dark:text-gray-200 uppercase tracking-tight flex items-center gap-3">
                         <div class="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl shadow-lg shadow-blue-500/30 ring-1 ring-white/20"><i class="ph-fill ph-newspaper text-xl animate-pulse" aria-hidden="true"></i></div> 
-                        <span class="tracking-widest">Weather Report</span>
+                        <span data-i18n="weatherNewsTitle">Weather Report</span>
                     </h2>
                     <button onclick="copyWeatherNews(this)" class="p-2 px-4 bg-white/80 dark:bg-black/50 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/30 dark:hover:text-blue-400 rounded-xl transition-all shadow-sm text-gray-700 dark:text-gray-300 flex items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-widest border border-white/80 dark:border-white/20 ring-1 ring-black/5 relative overflow-hidden focus:scale-95" title="Copy text" aria-label="Copy Weather News">
                         <i class="ph-bold ph-copy text-sm sm:text-base transition-colors" aria-hidden="true"></i> <span data-i18n="copyBtn">Copy</span>
@@ -851,7 +747,7 @@
 
             <!-- Modified the icon in install prompt to use the provided image -->
             <div class="w-20 h-20 mb-5 relative z-10 animate-float drop-shadow-lg">
-                <img src="https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png" alt="WeatherBD App Icon" class="w-full h-full object-contain">
+                <img src="https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png" alt="Weather Live BD App Icon" class="w-full h-full object-contain">
             </div>
             
             <h2 class="text-xl font-black text-gray-900 dark:text-white mb-2 relative z-10 tracking-tight" data-i18n="installTitle">Install Weather App</h2>
@@ -866,6 +762,6 @@
         </div>
     </div>
 
-    <script src="./weather.js"></script>
+    <script src="./weather.js?v=2"></script>
 </body>
 </html>
