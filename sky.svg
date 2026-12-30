@@ -1,13 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 238" width="960" height="238" role="img" aria-label="Weather Live BD • Bangladesh weather">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 248" width="960" height="248" role="img" aria-labelledby="title">
+<title id="title">Weather Live BD · Bangladesh weather and forecasts</title>
 <defs>
-<linearGradient id="sky" x2="1" y2=".3"><stop stop-color="#081b36"/><stop offset="1" stop-color="#076d85"/></linearGradient>
-<style>
-@keyframes drift{50%{transform:translateX(24px)}}
-@keyframes glow{50%{opacity:.28}}
-@media(prefers-reduced-motion:no-preference){#cloud{animation:drift 9s ease-in-out infinite}#halo{animation:glow 5s ease-in-out infinite}}
-</style></defs>
-<rect width="960" height="238" rx="25" fill="url(#sky)"/>
-<g fill="none" stroke="#8bf5ed" opacity=".2"><path d="M0 202Q240 154 500 210T960 145M0 214Q240 166 500 222T960 157M0 226Q240 178 500 234T960 169"/></g>
-<g fill="#ffcc69"><circle id="halo" cx="789" cy="94" r="76" opacity=".14"/><circle cx="789" cy="94" r="54"/></g>
-<g id="cloud" fill="#eafaff"><path d="M676 170a32 32 0 1 1 7-63a55 55 0 0 1 105 9a28 28 0 1 1 9 54Z"/><path stroke="#80e8f4" stroke-width="6" stroke-linecap="round" d="M701 187h70m13 0h29m-85 14h53"/></g>
-<g font-family="Arial,sans-serif"><text x="55" y="56" font-size="17" letter-spacing="5" fill="#78e9df">BANGLADESH</text><text x="51" y="135" fill="white" font-size="65" font-weight="700">Weather Live <tspan fill="#77e9df">BD</tspan></text><text x="56" y="177" font-size="22" fill="#cce7ff">Hourly outlook   /   Maps   /   Seven-day forecast</text></g></svg>
+ <linearGradient id="sky" x2="1" y2=".25"><stop stop-color="#091933"/><stop offset=".6" stop-color="#103862"/><stop offset="1" stop-color="#087f91"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff2a6"/><stop offset="1" stop-color="#ffa643"/></linearGradient>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#a3e5ff"/></linearGradient>
+ <clipPath id="frame"><rect width="960" height="248" rx="24"/></clipPath>
+ <style>
+ @keyframes floatCloud{50%{transform:translate(15px,-4px)}}
+ @keyframes pulse{50%{opacity:.11}}
+ @media(prefers-reduced-motion:no-preference){
+ #cloud{animation:floatCloud 10s ease-in-out infinite}
+ #glow{animation:pulse 6s ease-in-out infinite}
+ }
+ </style>
+</defs>
+<g clip-path="url(#frame)">
+ <path fill="url(#sky)" d="M0 0H960V248H0z"/>
+ <g fill="none" stroke="#a2f7ff" stroke-opacity=".18">
+ <circle cx="787" cy="108" r="109"/><circle cx="787" cy="108" r="155"/><circle cx="787" cy="108" r="201"/>
+ </g>
+ <path fill="#19bdc9" opacity=".19" d="M0 230Q165 198 344 222T650 207T960 174V248H0Z"/>
+ <path fill="#081f43" opacity=".42" d="M0 245Q110 213 320 236T700 222T960 198V248H0Z"/>
+ <circle id="glow" cx="787" cy="108" r="79" fill="#ffda6c" opacity=".25"/>
+ <circle cx="787" cy="108" r="58" fill="url(#sun)"/>
+ <path id="cloud" fill="url(#mist)" d="M677 188a31 31 0 1 1 6-61 50 50 0 0 1 97 6 28 28 0 1 1 4 55Z"/>
+ <g stroke="#d0fbff" stroke-linecap="round" stroke-width="4"><path d="M831 158h62m-47 15h25M636 85h34"/></g>
+ <g font-family="Arial, sans-serif">
+ <text x="49" y="62" font-size="19" letter-spacing="4" font-weight="bold" fill="#7defe0">BANGLADESH</text>
+ <text x="46" y="138" font-size="68" letter-spacing="-2" font-weight="bold" fill="white">Weather Live <tspan fill="#7defe0">BD</tspan></text>
+ <text x="50" y="185" font-size="25" fill="#d3edff">Current conditions  ·  Hourly  ·  7-day forecast</text>
+ </g>
+</g></svg>
