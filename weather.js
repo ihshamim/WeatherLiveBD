@@ -5,7 +5,7 @@ function savePreference(key,value) {
     try { localStorage.setItem(key,value); } catch { /* Private browsing can restrict storage. */ }
 }
 // --- PWA Setup (Inline) ---
-const iconUrl = "https://uxwing.com/wp-content/themes/uxwing/download/weather/weather-icon.png";
+const iconUrl = new URL('./weather-icon.png',document.baseURI).href;
 const manifest = { "name": "Weather Live BD", "short_name": "Weather Live BD", "start_url": window.location.href, "display": "standalone", "background_color": "#0f172a", "theme_color": "#0f172a", "icons": [{ "src": iconUrl, "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] };
 const manifestUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
 document.head.insertAdjacentHTML('beforeend', `<link rel="manifest" href="${manifestUrl}">`);
@@ -36,7 +36,7 @@ function closeInstallModal() {
     modal.classList.add('opacity-0');
     const content = document.getElementById('install-modal-content');
     if(content) content.classList.add('translate-y-16', 'sm:scale-95');
-    setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
+    setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 210);
 }
 
 function dismissInstallModal() {
@@ -87,7 +87,7 @@ const state = {
 // --- Dictionary ---
 const translations = {
     en: {
-        level3: "PREMIUM FORECAST", premium: "SMART FORECAST", searchPlaceholder: "Search city...",
+        level3: "Bangladesh weather", premium: "SMART FORECAST", searchPlaceholder: "Search city...",
         currentWeather: "Current Weather", weatherOn: "Weather on",
         historicalData: "Historical Data", updated: "Updated",
         feelsLike: "Feels Like", clouds: "Clouds", pressure: "Pressure",
@@ -114,7 +114,7 @@ const translations = {
         firstCity:'City 1', secondCity:'City 2', compareNow:'Compare now', here:'Current location', metric:'Metric',cmpTemp:'Temp',cmpWind:'Wind',cmpRain:'Rain', quickControls: "Quick Controls" , weatherNewsTitle: "Weather Report", copyBtn: "Copy", copied: "Copied!"
     },
     bn: {
-        level3: "প্রিমিয়াম ফোরকাস্ট", premium: "স্মার্ট পূর্বাভাস", searchPlaceholder: "শহর খুঁজুন...",
+        level3: "বাংলাদেশের আবহাওয়া", premium: "স্মার্ট পূর্বাভাস", searchPlaceholder: "শহর খুঁজুন...",
         currentWeather: "আজকের তাপমাত্রা", weatherOn: "আবহাওয়া:",
         historicalData: "পুরোনো তথ্য", updated: "আপডেট:",
         feelsLike: "অনুভূত হচ্ছে", clouds: "মেঘের পরিমাণ", pressure: "বায়ুর চাপ",
@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const parsed = JSON.parse(cached);
             if (!parsed.timestamp || Date.now() - parsed.timestamp > 900000) throw Error('Expired forecast');
-            state.data = parsed.data; 
+            state.data = parsed.data; state.fetchedAt = parsed.timestamp; 
             state.previousData = parsed.data; 
             state.lat = parsed.lat; state.lng = parsed.lng;
             state.locationName = parsed.locName; state.selectedDate = getTodayString();
@@ -392,6 +392,7 @@ function setupDragScroll() {
 
         slider.addEventListener('mousemove', (e) => { 
             if(!isDown) return; e.preventDefault(); 
+            if (Math.abs(e.pageX - slider.offsetLeft - startX) < 5) return;
             window.isDraggingCarousel = true;
             const x = e.pageX - slider.offsetLeft; const walk = (x - startX) * 2; 
             slider.scrollLeft = scrollLeft - walk; 
@@ -440,10 +441,25 @@ function toggleLang() {
     } 
 }
 function applyLanguageUI() {
+    updateDateTime();
     themePicker.setAttribute('aria-label',state.lang==='bn'?'থিম':'Theme');
     const labels = state.lang==='bn'?['অটো','লাইট','ডার্ক']:['Auto','Light','Dark'];
     Array.from(themePicker.options).forEach((opt,i)=>opt.textContent=labels[i]);
     document.documentElement.lang = state.lang;
+    const tips = {
+        'initGeolocation(true)':['Use my location','আমার অবস্থান'],
+        'openBriefingModal()':['Daily briefing','দৈনিক সারসংক্ষেপ'],
+        'openCompareModal()':['Compare cities','শহর তুলনা করুন'],
+        'toggleLang()':['বাংলা','English'],
+        'forceRefresh()':['Refresh','হালনাগাদ করুন'],
+        'handleLocationSearch()':['Search','খুঁজুন']
+    };
+    document.querySelectorAll('header button, nav button').forEach(button=>{
+        const tip = tips[button.getAttribute('onclick')];
+        if (!tip) return;
+        button.title = tip[state.lang==='bn' ? 1 : 0];
+        if (!button.hasAttribute('aria-label')) button.setAttribute('aria-label',tip[0]);
+    });
     try { savePreference('weather-language',state.lang); } catch {}
     if (state.lang === 'bn') { 
         document.body.classList.remove('font-sans'); document.body.classList.add('font-bn'); 
@@ -627,7 +643,7 @@ async function fetchWeather() {
 
         state.originalCurrent = null; // Reset real current data on fresh fetch
         state.previousData = state.data; 
-        state.data = data; 
+        state.data = data; state.fetchedAt = Date.now(); 
         if (isToday) savePreference('weatherDataCache', JSON.stringify({ timestamp: Date.now(), data: state.data, lat: state.lat, lng: state.lng, locName: state.locationName }));
         if(loader) loader.classList.add('hidden');
 
@@ -916,7 +932,7 @@ function closeDetailsModal() {
         setTimeout(() => { 
             modal.classList.add('hidden'); modal.classList.remove('flex'); 
             document.body.style.overflow = 'auto';
-        }, 300); 
+        }, 210); 
     }
 }
 
@@ -953,7 +969,7 @@ function closeBriefingModal() {
     setTimeout(() => { 
         modal.classList.add('hidden'); modal.classList.remove('flex'); 
         document.body.style.overflow = 'auto';
-    }, 400); 
+    }, 210); 
 }
 
 function renderBriefingFeed() {
@@ -1092,7 +1108,7 @@ function closeCompareModal() {
     setTimeout(() => { 
         modal.classList.add('hidden'); modal.classList.remove('flex'); 
         document.body.style.overflow = 'auto';
-    }, 400); 
+    }, 210); 
 }
 
 async function runComparison(btn) {
@@ -1162,7 +1178,7 @@ function updateDashboardUI() {
     const locTextEl = document.getElementById('loc-text'); const lastUpdatedEl = document.getElementById('last-updated'); const currentTempEl = document.getElementById('current-temp');
 
     if(locTextEl) locTextEl.innerText = state.locationName;
-    if(lastUpdatedEl) lastUpdatedEl.innerText = new Date().toLocaleTimeString(state.lang === 'bn' ? 'bn-BD' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+    if(lastUpdatedEl) lastUpdatedEl.innerText = new Date(state.fetchedAt ?? Date.now()).toLocaleTimeString(state.lang === 'bn' ? 'bn-BD' : 'en-US', { hour: '2-digit', minute: '2-digit' });
 
     if(currentTempEl) {
         if(!state.tempAnimateDone) {
@@ -1230,8 +1246,8 @@ function updateDashboardUI() {
         const tMax = state.isFahrenheit ? cToF(daily.temperature_2m_max?.[0] ?? temp) : (daily.temperature_2m_max?.[0] ?? temp);
         const tMin = state.isFahrenheit ? cToF(daily.temperature_2m_min?.[0] ?? temp) : (daily.temperature_2m_min?.[0] ?? temp);
 
-        if (document.getElementById('today-high')) document.getElementById('today-high').innerText = tMax.toFixed(1);
-        if (document.getElementById('today-low')) document.getElementById('today-low').innerText = tMin.toFixed(1);
+        if (document.getElementById('today-high')) document.getElementById('today-high').innerText = tMax.toFixed(1)+'°';
+        if (document.getElementById('today-low')) document.getElementById('today-low').innerText = tMin.toFixed(1)+'°';
 
         const tempInd = document.getElementById('temp-range-indicator');
         if(tempInd && tMax > tMin) { let cT = displayTemp; let pct = ((cT - tMin) / (tMax - tMin)) * 100; pct = Math.max(0, Math.min(100, pct)); tempInd.style.left = `${pct}%`; }
@@ -1648,6 +1664,14 @@ function updateWeatherNews() {
 
 function renderHourlyTimeline() {
     const h = state.data.hourly; const daily = state.data.daily; const container = document.getElementById('hourly-timeline');
+    const summary = document.getElementById('selected-hour');
+    const idx = state.viewingHourIndex;
+    summary.hidden = idx === undefined || !h?.time?.[idx];
+    if (!summary.hidden) {
+        const label = new Date(h.time[idx]).toLocaleString(state.lang==='bn'?'bn-BD':'en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+        summary.firstElementChild.textContent = [label,document.getElementById('weather-desc').innerText,
+            document.getElementById('current-temp').innerText + (state.isFahrenheit?'°F':'°C')].join(' · ');
+    }
     if (!container || !h || !h.time) return;
     container.innerHTML = '';
 
@@ -1695,7 +1719,7 @@ function renderHourlyTimeline() {
             const iconColor = isSelected ? 'text-white drop-shadow-sm' : `text-[${meta.color}] drop-shadow-sm`;
 
             const html = `
-                <div onclick="selectHour(${i})" class="flex-shrink-0 w-[6.5rem] py-5 px-3 rounded-[1.8rem] flex flex-col items-center justify-center gap-2.5 transition-all duration-300 ${bgClass} select-none backdrop-blur-md">
+                <div role="button" tabindex="0" aria-pressed="${isSelected}" onclick="selectHour(${i})" class="flex-shrink-0 w-[6.5rem] py-5 px-3 rounded-[1.8rem] flex flex-col items-center justify-center gap-2.5 transition-all duration-300 ${bgClass} select-none backdrop-blur-md">
                     <span class="text-xs font-black ${isSelected?'':'opacity-70'} uppercase tracking-widest">${isNowText ? (state.lang==='bn'?'এখন':'Now') : timeStr}</span>
                     <i class="${meta.icon} text-[2.5rem] my-1 ${iconColor}" style="${isSelected ? '' : `color: ${meta.color}`}"></i>
                     <span class="text-xl font-black">${tVal.toFixed(0)}°</span>
@@ -1775,16 +1799,19 @@ function selectHour(idx) {
     updateDashboardUI();
 
     const container = document.getElementById('hourly-timeline');
+    const keepFocus = container.contains(document.activeElement);
     const scrollPos = container ? container.scrollLeft : 0;
     renderHourlyTimeline();
     if(document.getElementById('hourly-timeline')) {
-        document.getElementById('hourly-timeline').scrollLeft = scrollPos;
+        container.scrollTo({left:scrollPos,behavior:'instant'});
+        if (keepFocus) container.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
     }
 }
 
 function renderWeeklyForecast() {
     const daily = state.data.daily; const container = document.getElementById('weekly-forecast-container');
     if (!daily || !daily.time || !container) return;
+    const focusedDay = container.contains(document.activeElement);
     const t = translations[state.lang]; container.innerHTML = '';
 
     const todayStr = getTodayString();
@@ -1802,8 +1829,9 @@ function renderWeeklyForecast() {
         const baseClass = isSelected ? 'ring-2 ring-indigo-400 shadow-lg shadow-indigo-500/20 bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-900/30 dark:to-black/50 scale-[1.03] z-10' : 'bg-white/60 dark:bg-black/30 border border-white/70 dark:border-white/10 hover:bg-white dark:hover:bg-white/20 hover:scale-[1.02] shadow-sm cursor-pointer';
 
         const cardHTML = `
-            <div onclick="selectDay('${dateStr}')" class="flex-shrink-0 w-32 sm:w-36 border rounded-3xl p-5 flex flex-col items-center justify-between gap-4 transition-all duration-300 select-none backdrop-blur-md my-1 ${baseClass}">
+            <div role="button" tabindex="0" aria-pressed="${isSelected}" onclick="selectDay('${dateStr}')" class="flex-shrink-0 w-32 sm:w-36 border rounded-3xl p-5 flex flex-col items-center justify-between gap-4 transition-all duration-300 select-none backdrop-blur-md my-1 ${baseClass}">
                 <span class="text-sm font-black ${isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-600 dark:text-gray-400'} uppercase tracking-widest">${dayName}</span>
+                <time datetime="${dateStr}">${dateObj.toLocaleDateString(state.lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'short'})}</time>
                 <i class="${meta.icon} text-5xl drop-shadow-md" style="color: ${meta.color}"></i>
                 <div class="flex flex-col items-center leading-tight w-full bg-gray-100/80 dark:bg-black/40 py-2.5 rounded-2xl shadow-inner border border-white/40 dark:border-white/5 mt-1">
                     <span class="font-black text-gray-900 dark:text-white text-xl">${maxT.toFixed(0)}°</span>
@@ -1813,24 +1841,19 @@ function renderWeeklyForecast() {
         `;
         container.insertAdjacentHTML('beforeend', cardHTML);
     }
+    if (focusedDay) container.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
 
 function selectDay(dateStr) {
     if (window.isDraggingCarousel) return;
     if (state.selectedDate === dateStr && state.viewingHourIndex === undefined) return; 
 
+    cancelSearch();
     state.selectedDate = dateStr;
     document.querySelectorAll('.date-input').forEach(input => input.value = state.selectedDate);
     state.viewingHourIndex = undefined;
     state.originalCurrent = null;
     state.tempAnimateDone = false;
-
-    // Re-trigger visual animations
-    document.querySelectorAll('.stagger-item').forEach(el => { 
-        el.classList.remove('animating-in'); 
-        void el.offsetWidth; 
-        el.classList.add('animating-in'); 
-    });
 
     fetchWeather();
 }
@@ -1849,88 +1872,12 @@ function getWeatherMeta(code, isDay) {
     return meta;
 }
 
-function updateBackgroundFx(code, isDay, temp) {
-    const container = document.getElementById('weather-canvas-container'); 
-    if (!container) return;
-    container.innerHTML = ''; 
-    const meta = getWeatherMeta(code, isDay); const isDark = document.documentElement.classList.contains('dark');
-    const isMobile = window.innerWidth < 768; 
-
-    if (temp > 35) {
-        container.className = isDark ? 'bg-gradient-to-br from-rose-950 via-orange-950 to-red-950 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-orange-100 via-rose-100 to-red-100 fixed inset-0 z-[-1]'; 
-    } else if (temp < 15) {
-        container.className = isDark ? 'bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-cyan-50 via-blue-100 to-indigo-100 fixed inset-0 z-[-1]'; 
-    } else {
-        if (meta.type === 'clear-day') container.className = isDark ? 'bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-blue-50 via-sky-100 to-indigo-50 fixed inset-0 z-[-1]'; 
-        else if (meta.type === 'clear-night') container.className = !isDark ? 'bg-gradient-to-br from-blue-50 to-indigo-100 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 fixed inset-0 z-[-1]'; 
-        else if (meta.type === 'rain' || meta.type === 'thunderstorm') container.className = isDark ? 'bg-gradient-to-br from-slate-950 via-gray-900 to-zinc-900 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-slate-300 via-gray-300 to-slate-400 fixed inset-0 z-[-1]'; 
-        else container.className = isDark ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900 fixed inset-0 z-[-1]' : 'bg-gradient-to-br from-slate-100 via-gray-100 to-slate-200 fixed inset-0 z-[-1]'; 
-    }
-
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const blobColors = {
-        'clear-day': ['#fcd34d', '#7dd3fc', '#93c5fd'],
-        'clear-night': ['#4f46e5', '#818cf8', '#1e1b4b'],
-        'cloudy': ['#94a3b8', '#cbd5e1', '#64748b'],
-        'rain': ['#3b82f6', '#6366f1', '#475569'],
-        'thunderstorm': ['#818cf8', '#a855f7', '#334155'],
-        'snow': ['#e0f2fe', '#bae6fd', '#f8fafc']
-    };
-    const currentColors = blobColors[meta.type] || blobColors['cloudy'];
-    const blobCount = isMobile ? 2 : 3;
-
-    for(let i=0; i<blobCount; i++) {
-        const blob = document.createElement('div');
-        blob.className = `bg-mesh-blob animate-blob-spin ${i===1 ? 'animate-float-delayed' : ''} ${i===2 ? 'animate-pulse-glow' : ''}`;
-        blob.style.backgroundColor = currentColors[i];
-        blob.style.width = `${Math.random() * 50 + 50}vw`;
-        blob.style.height = `${Math.random() * 50 + 50}vw`;
-        blob.style.top = `${Math.random() * 100 - 30}vh`;
-        blob.style.left = `${Math.random() * 100 - 30}vw`;
-        blob.style.animationDelay = `-${Math.random() * 15}s`;
-        container.appendChild(blob);
-    }
-
-    if (meta.type === 'rain' || meta.type === 'thunderstorm') {
-        let dropCount = (code === 65 || code >= 80) ? 120 : 60; 
-        if (isMobile) dropCount = Math.floor(dropCount / 3); 
-
-        for (let i = 0; i < dropCount; i++) { 
-            const drop = document.createElement('div'); 
-            drop.className = 'particle drop'; 
-            drop.style.left = `${Math.random() * 100}vw`; 
-            drop.style.top = `-${Math.random() * 20}vh`; 
-            drop.style.height = `${Math.random() * 30 + 15}px`; 
-            drop.style.width = `${Math.random() * 2 + 1}px`; 
-            drop.style.animationDuration = `${Math.random() * 0.3 + 0.4}s`; 
-            drop.style.animationDelay = `${Math.random() * 2}s`; 
-            drop.style.opacity = `${Math.random() * 0.5 + 0.3}`; 
-            container.appendChild(drop); 
-        }
-        if(meta.type === 'thunderstorm') { 
-            const flash = document.createElement('div'); 
-            flash.className = 'lightning-overlay bg-white dark:bg-gray-100 animate-lightning'; 
-            container.appendChild(flash); 
-        }
-    } else if(meta.type === 'cloudy') {
-        const cloudCount = isMobile ? 5 : 12;
-        for (let i = 0; i < cloudCount; i++) {
-            const cloud = document.createElement('div');
-            cloud.className = 'cloud-particle';
-            cloud.style.top = `${Math.random() * 70}vh`; 
-            const size = Math.random() * 150 + 100;
-            cloud.style.width = `${size}px`;
-            cloud.style.height = `${size * 0.6}px`;
-            cloud.style.animationDuration = `${Math.random() * 60 + 40}s`; 
-            cloud.style.animationDelay = `-${Math.random() * 60}s`; 
-            container.appendChild(cloud);
-        }
-    } else if(meta.type === 'snow') {
-        const snowCount = isMobile ? 20 : 60;
-        for (let i = 0; i < snowCount; i++) { const flake = document.createElement('div'); flake.className = 'particle snowflake rounded-full'; flake.style.left = `${Math.random() * 100}vw`; flake.style.top = `-${Math.random() * 20}vh`; const size = Math.random() * 4 + 2; flake.style.height = `${size}px`; flake.style.width = `${size}px`; flake.style.animationDuration = `${Math.random() * 4 + 4}s`; flake.style.animationDelay = `${Math.random() * 5}s`; flake.style.opacity = `${Math.random() * 0.6 + 0.4}`; container.appendChild(flake); }
-    } else if (meta.type === 'clear-night' || (isDark && meta.type === 'clear-day')) {
-        const starCount = isMobile ? 30 : 80;
-        for (let i = 0; i < starCount; i++) { const star = document.createElement('div'); star.className = 'particle star rounded-full'; star.style.left = `${Math.random() * 100}vw`; star.style.top = `${Math.random() * 100}vh`; const size = Math.random() * 2 + 1; star.style.width = `${size}px`; star.style.height = `${size}px`; star.style.animationDuration = `${Math.random() * 3 + 2}s`; star.style.animationDelay = `${Math.random() * 4}s`; container.appendChild(star); }
+function updateBackgroundFx(code, isDay) {
+    const card = document.getElementById('sky-card');
+    card.dataset.weather = getWeatherMeta(code,isDay).type;
+    for (const city of document.querySelectorAll('#city-carousel button')) {
+        const active = state.locationName.split(',')[0].trim() === city.textContent.trim();
+        city.setAttribute('aria-pressed',String(active));
     }
 }
 
@@ -2109,3 +2056,30 @@ for (const dialog of document.querySelectorAll('[role=dialog]')) {
         }
     });
 }
+
+
+// Shared controls for keyboard, pointer and touch navigation.
+for (const rail of document.querySelectorAll('#cities,#view-hours,#view-week')) {
+    const track = rail.querySelector('.drag-scroll');
+    const controls = rail.querySelectorAll('[data-dir]');
+    function reflectPosition() {
+        const end = track.scrollWidth - track.clientWidth;
+        if (rail.id !== 'cities') rail.classList.toggle('fits', end <= 1 && track.clientWidth > 0);
+        for (const button of controls) {
+            button.disabled = button.dataset.dir === '-1' ? track.scrollLeft <= 1 : track.scrollLeft >= end-1;
+        }
+    }
+    controls.forEach(button=>button.addEventListener('click',()=>{
+        track.scrollBy({left:Number(button.dataset.dir)*track.clientWidth*.76,
+            behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }));
+    track.addEventListener('scroll',reflectPosition,{passive:true});
+    new ResizeObserver(reflectPosition).observe(track);
+    new MutationObserver(reflectPosition).observe(track,{childList:true});
+    document.fonts.ready.then(reflectPosition);
+}
+document.querySelectorAll('[role=dialog]').forEach(dialog=>{
+    dialog.addEventListener('click',event=>{
+        if (event.target===dialog) dialog.querySelector('button[aria-label^="Close"]')?.click();
+    });
+});

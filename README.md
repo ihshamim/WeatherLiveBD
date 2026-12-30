@@ -14,10 +14,10 @@ Search for a city or select a location on the map. Check the next few hours befo
 | View | What to look for |
 | --- | --- |
 | **Today** | Current conditions, humidity, wind and UV |
-| **Hourly** | Select an hour to inspect the forecast |
+| **Hourly** | Select an hour to see its temperature and conditions |
+| **7 days** | Compare dates, daily highs and lows |
 | **Map** | Explore another location without typing |
 | **Trends** | Follow changes over the day in charts |
-| **7 days** | Compare daily highs, lows and precipitation |
 
 Use the language switch to move between বাংলা and English. The browser remembers your selection. On small screens, use the navigation strip to jump between views.
 
@@ -34,6 +34,7 @@ For GitHub Pages, select **Settings → Pages → Deploy from a branch → main 
 | [index.html](index.html) | Dashboard, controls, dialogs and Tailwind configuration |
 | [weather.css](weather.css) | Themes, responsive layout and motion preferences |
 | [weather.js](weather.js) | Forecast requests, local cache, translations, charts and Leaflet map |
+| [weather-icon.png](weather-icon.png) | Browser and home screen icon |
 | [sky.svg](sky.svg) | Animated README artwork |
 
 ## Data and privacy
